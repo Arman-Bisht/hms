@@ -88,12 +88,14 @@
                                     <input type="text" name="profile" class="form-control"
                                            value="{{ old('profile', $doctor->profile) }}">
                                 </div>
+                                @if (config('hospital.show_comm_addons'))
                                 <div class="form-group">
                                     <label>ICTCore procedure</label>
                                     <input type="text" name="procedure_id" class="form-control"
                                            value="{{ old('procedure_id', $doctor->procedure_id) }}">
                                     <span class="help-block">Only needed if this doctor is reachable through the ICTCore integration.</span>
                                 </div>
+                                @endif
                                 <div class="form-group">
                                     <label>Photo</label>
                                     <input type="file" name="photo" accept="image/*">

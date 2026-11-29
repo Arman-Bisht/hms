@@ -53,7 +53,7 @@
                                 <tr>
                                     <td>{{ $s->category }}</td>
                                     <td>{{ $s->department }}</td>
-                                    <td>{{ number_format((float) $s->c_price, 2) }}</td>
+                                    <td>{{ format_currency($s->c_price) }}</td>
                                     <td><input type="number" step="0.01" min="0" name="opd[{{ $s->id }}]" class="form-control input-sm" placeholder="{{ number_format((float) $s->c_price, 2, '.', '') }}" value="{{ $p && $p->opd_price !== null ? $p->opd_price : '' }}"></td>
                                     <td><input type="number" step="0.01" min="0" name="ipd[{{ $s->id }}]" class="form-control input-sm" placeholder="{{ number_format((float) $s->c_price, 2, '.', '') }}" value="{{ $p && $p->ipd_price !== null ? $p->ipd_price : '' }}"></td>
                                 </tr>

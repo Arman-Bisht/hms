@@ -213,7 +213,7 @@ class PatientController extends BaseController
             'photo' => 'nullable|image|max:2048',
             'photo_data' => 'nullable|string|max:3000000',
             'patient_type_id' => 'nullable|integer|exists:patient_type,id',
-            'cnic' => ['nullable', 'regex:/^\d{5}-?\d{7}-?\d$/'],
+            'cnic' => ['nullable', 'regex:/^(?:\d{4}[\s-]?\d{4}[\s-]?\d{4}|\d{5}-?\d{7}-?\d)$/'],
             'guardian_relation' => 'nullable|string|max:40',
             'guardian_mrn' => 'nullable|string|max:20',
             'mlc' => 'nullable|boolean',
@@ -224,7 +224,7 @@ class PatientController extends BaseController
         ];
 
         $data = $request->validate($rules, [
-            'cnic.regex' => 'A CNIC is 13 digits, written 12345-1234567-1.',
+            'cnic.regex' => 'Enter a 12-digit Aadhaar (1234-5678-9012) or 13-digit ID (12345-1234567-1).',
         ]);
         unset($data['photo'], $data['photo_data']);
 
@@ -234,13 +234,17 @@ class PatientController extends BaseController
         }
         if ($data['cnic']) {
             $digits = preg_replace('/\D/', '', $data['cnic']);
-            $data['cnic'] = substr($digits, 0, 5) . '-' . substr($digits, 5, 7) . '-' . substr($digits, 12, 1);
+            if (strlen($digits) === 12) {
+                $data['cnic'] = substr($digits, 0, 4) . '-' . substr($digits, 4, 4) . '-' . substr($digits, 8, 4);
+            } else {
+                $data['cnic'] = substr($digits, 0, 5) . '-' . substr($digits, 5, 7) . '-' . substr($digits, 12, 1);
+            }
 
-            // One person, one record: a CNIC already registered means this patient is on file.
+            // One person, one record: an ID already registered means this patient is on file.
             $same = Patient::where('cnic', $data['cnic'])->when($ignoreId, fn ($q) => $q->where('id', '<>', $ignoreId))->first();
             if ($same) {
                 throw \Illuminate\Validation\ValidationException::withMessages([
-                    'cnic' => 'This CNIC is already registered to ' . $same->name . ' (MR ' . $same->patient_id . '). Open that record instead of adding a new one.',
+                    'cnic' => 'This ID number is already registered to ' . $same->name . ' (MR ' . $same->patient_id . '). Open that record instead of adding a new one.',
                 ]);
             }
         }

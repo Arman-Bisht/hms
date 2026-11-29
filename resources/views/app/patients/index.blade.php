@@ -34,7 +34,7 @@
                         <div class="form-group">
                             <input type="text" name="q" class="form-control" style="min-width:280px"
                                    value="{{ $term }}"
-                                   placeholder="Name, patient ID, phone or email">
+                                   placeholder="Name, patient ID, Aadhaar, phone or email">
                         </div>
                         <button type="submit" class="btn btn-default">Search</button>
                         @if ($term !== '')

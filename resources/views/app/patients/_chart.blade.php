@@ -52,11 +52,11 @@
     </div></div>
     <div class="col-sm-3"><div class="well well-sm text-center">
         <div class="text-muted">Billed / paid</div>
-        <h3 style="margin:5px 0">{{ number_format($billed, 2) }} / {{ number_format($paid, 2) }}</h3>
+        <h3 style="margin:5px 0">{{ format_currency($billed) }} / {{ format_currency($paid) }}</h3>
     </div></div>
     <div class="col-sm-3"><div class="well well-sm text-center">
         <div class="text-muted">Outstanding</div>
-        <h3 style="margin:5px 0" class="{{ $outstanding > 0.004 ? 'text-danger' : 'text-success' }}">{{ number_format($outstanding, 2) }}</h3>
+        <h3 style="margin:5px 0" class="{{ $outstanding > 0.004 ? 'text-danger' : 'text-success' }}">{{ format_currency($outstanding) }}</h3>
     </div></div>
 </div>
 
@@ -218,9 +218,9 @@
                 <tr>
                     <td>#{{ $invoice->id }}</td>
                     <td>{{ $invoice->date }}</td>
-                    <td class="text-right">{{ number_format((float) $invoice->gross_total, 2) }}</td>
-                    <td class="text-right">{{ number_format($invoicePaid, 2) }}</td>
-                    <td class="text-right">{{ number_format($invoiceBalance, 2) }}</td>
+                    <td class="text-right">{{ format_currency($invoice->gross_total) }}</td>
+                    <td class="text-right">{{ format_currency($invoicePaid) }}</td>
+                    <td class="text-right">{{ format_currency($invoiceBalance) }}</td>
                     <td><span class="label label-{{ ['paid' => 'success', 'part paid' => 'warning'][$state] ?? 'danger' }}">{{ ucfirst($state) }}</span></td>
                     <td><a href="{{ url('/invoices/' . $invoice->id) }}">Open</a></td>
                 </tr>

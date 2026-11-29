@@ -93,7 +93,7 @@
                     <td></td>
                     <td></td>
             </tr>
-            <td class="text-right"><strong>Total:</strong></td><td>{{--{{$intotal[0]->total}}--}} {{$intotals}} Rs.</td><td></td><td></td>
+            <td class="text-right"><strong>Total:</strong></td><td>{{--{{$intotal[0]->total}}--}} {{ hospital_currency() }}{{$intotals}}</td><td></td><td></td>
             </tbody>
         </table>
     </div>
@@ -122,7 +122,7 @@
 
 
                 @endforeach
-                <td class="text-right"><strong>Total:</strong></td><td>{{$extotal[0]->total}} Rs.</td><td></td><td></td>
+                <td class="text-right"><strong>Total:</strong></td><td>{{ hospital_currency() }}{{$extotal[0]->total}}</td><td></td><td></td>
                 </tbody>
             </table>
         </div>
@@ -132,7 +132,7 @@
 <div  class="row">
     <div class="col-md-12 text-center">
 
-            <h4><strong>Balance: {{$balance[0]}}</strong> Rs.</h4>
+            <h4><strong>Balance: {{ hospital_currency() }}{{$balance[0]}}</strong></h4>
 
 
         </div>

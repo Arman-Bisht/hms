@@ -29,11 +29,11 @@
 </style>
 </head>
 <body>
-@php($institute = \Illuminate\Support\Facades\Schema::hasTable('institute') && \Illuminate\Support\Facades\Schema::hasColumn('institute', 'name') ? \Illuminate\Support\Facades\DB::table('institute')->value('name') : null)
+@php($hosp = hospital_info())
 @if ($wristband)
   <div class="band">
     <div>
-      <div class="hosp">{{ $institute ?: 'Hospital' }}</div>
+      <div class="hosp">{{ $hosp['name'] }}</div>
       <div class="name" style="margin:1mm 0">{{ $patient->name }}</div>
       <div class="meta">MR {{ $patient->patient_id }} &middot; {{ $patient->age !== '' ? $patient->age . ' y' : '' }} {{ $patient->sex ? ucfirst($patient->sex) : '' }}
         {{ $patient->bloodgroup ? '· ' . $patient->bloodgroup : '' }} @if ($patient->mlc)<span class="mlc">· MLC</span>@endif</div>
@@ -42,11 +42,11 @@
   </div>
 @else
   <div class="card">
-    <div class="hosp">{{ $institute ?: 'Hospital' }} &middot; Health card</div>
+    <div class="hosp">{{ $hosp['short_name'] }} &middot; Health card</div>
     <div class="name">{{ $patient->name }}</div>
     <div class="meta">
       MR number: <strong>{{ $patient->patient_id }}</strong><br>
-      @if ($patient->cnic)CNIC: {{ $patient->cnic }}<br>@endif
+      @if ($patient->cnic)Aadhaar / ID No.: {{ $patient->cnic }}<br>@endif
       @if ($patient->bloodgroup)Blood group: {{ $patient->bloodgroup }}<br>@endif
       {{ optional($type)->name }}
     </div>

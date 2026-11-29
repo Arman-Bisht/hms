@@ -28,7 +28,7 @@
             <div class="box-inner">
                 <div data-original-title="" class="box-header well">
                     <h2><i class="glyphicon glyphicon-usd"></i> Invoices
-                        <small>{{ number_format($owed, 2) }} outstanding</small>
+                        <small>{{ format_currency($owed) }} outstanding</small>
                     </h2>
                     <div class="box-icon">
                         <a href="{{ url('/invoices/create') }}" class="btn btn-primary btn-sm">
@@ -102,9 +102,9 @@
                                                 <span class="label label-default">{{ $item->summary() }}</span>
                                             @endforeach
                                         </td>
-                                        <td class="text-right">{{ number_format((float) $invoice->gross_total, 2) }}</td>
-                                        <td class="text-right">{{ number_format($invoice->paid(), 2) }}</td>
-                                        <td class="text-right">{{ number_format($invoice->balance(), 2) }}</td>
+                                        <td class="text-right">{{ format_currency($invoice->gross_total) }}</td>
+                                        <td class="text-right">{{ format_currency($invoice->paid()) }}</td>
+                                        <td class="text-right">{{ format_currency($invoice->balance()) }}</td>
                                         <td>
                                             @php($state = $invoice->settlement())
                                             <span class="label label-{{ $state === 'paid' ? 'success' : ($state === 'part paid' ? 'warning' : 'danger') }}">

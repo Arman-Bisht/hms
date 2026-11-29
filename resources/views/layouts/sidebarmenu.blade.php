@@ -7,9 +7,6 @@
   Those controllers and routes were removed during the hospital rebuild, so every
   one of those links was a dead end.
 
-  Hospital modules still being built (patients, appointments, wards, pharmacy,
-  laboratory) will be added here as their controllers land.
-
   Copyright (c) ICT Innovations <https://www.ictinnovations.com>
   Part of ICTHospital <https://www.icthospital.com>
   Licensed under the GNU General Public License v3.0.
@@ -40,10 +37,15 @@ $active = function ($prefixes) use ($here) {
     }
     return false;
 };
+
+$hosp = hospital_info();
 ?>
 
 <div class="sidebar-nav nav-canvas-thumb">
-  <a class="ih-brand" href="{{ url('/dashboard') }}" aria-label="ICTHospital home"><img src="{{ asset('img/brand/icthospital-logo.svg') }}" alt="ICTHospital"></a>
+  <a class="ih-brand" href="{{ url('/dashboard') }}" aria-label="{{ $hosp['short_name'] }} home" style="gap:10px;text-decoration:none;">
+    <img src="{{ asset($hosp['logo']) }}" alt="{{ $hosp['short_name'] }}" style="height:34px;width:auto;">
+    <span style="font-weight:700;font-size:15px;line-height:1.2;color:#0B2B4A;">{{ $hosp['short_name'] }}</span>
+  </a>
   <ul class="nav nav-pills nav-stacked main-menu">
 
     <li class="nav-header">Main</li>
@@ -54,13 +56,32 @@ $active = function ($prefixes) use ($here) {
       </a>
     </li>
 
-    <li class="nav-header">Clinical</li>
+    <li class="nav-header">OPD &amp; Front Desk</li>
 
     @if ($may('patient_view'))
     <li>
       <a class="{{ $active('patients') ? 'active' : '' }}" href="{{ url('/patients') }}">
         <i class="fas fa-user-injured"></i><span class="hidden-tablet"> Patients</span>
       </a>
+    </li>
+    @endif
+    @if ($may('appointment_view'))
+    <li>
+      <a class="{{ $active('appointments') ? 'active' : '' }}" href="{{ url('/appointments') }}">
+        <i class="fas fa-calendar-check"></i><span class="hidden-tablet"> Appointments</span>
+      </a>
+    </li>
+    <li>
+      <a class="dropmenu {{ $active(['opd', 'consultations']) ? 'active' : '' }}" href="#">
+        <i class="fas fa-stethoscope"></i><span class="hidden-tablet"> OPD</span>
+        <span class="pull-right"><i class="glyphicon glyphicon-chevron-down"></i></span>
+      </a>
+      <ul style="{{ $active(['opd', 'consultations']) ? '' : 'display:none;' }}">
+        <li><a href="{{ url('/opd/queue') }}"><i class="glyphicon glyphicon-sort-by-order"></i> Token Queue</a></li>
+        <li><a href="{{ url('/opd/history') }}"><i class="glyphicon glyphicon-time"></i> OPD History</a></li>
+        @if ($may('consultation_view'))<li><a href="{{ url('/consultations') }}"><i class="glyphicon glyphicon-heart"></i> Consultations</a></li>@endif
+        @if ($may('service_view'))<li><a href="{{ url('/opd/visit-fees') }}"><i class="glyphicon glyphicon-usd"></i> Visit Fees</a></li>@endif
+      </ul>
     </li>
     @endif
     @if ($may('patient_medical_history'))
@@ -77,27 +98,14 @@ $active = function ($prefixes) use ($here) {
       </a>
     </li>
     @endif
-    @if ($may('appointment_view'))
     <li>
-      <a class="{{ $active('appointments') ? 'active' : '' }}" href="{{ url('/appointments') }}">
-        <i class="fas fa-calendar-check"></i><span class="hidden-tablet"> Appointments</span>
+      <a class="{{ $active('search') ? 'active' : '' }}" href="{{ url('/search') }}">
+        <i class="fas fa-search"></i><span class="hidden-tablet"> Search Patients</span>
       </a>
     </li>
-    @endif
-    @if ($may('appointment_view'))
-    <li>
-      <a class="dropmenu {{ $active('opd') ? 'active' : '' }}" href="#">
-        <i class="fas fa-stethoscope"></i><span class="hidden-tablet"> OPD</span>
-        <span class="pull-right"><i class="glyphicon glyphicon-chevron-down"></i></span>
-      </a>
-      <ul style="{{ $active(['opd', 'consultations']) ? '' : 'display:none;' }}">
-        <li><a href="{{ url('/opd/queue') }}"><i class="glyphicon glyphicon-sort-by-order"></i> Token Queue</a></li>
-        <li><a href="{{ url('/opd/history') }}"><i class="glyphicon glyphicon-time"></i> OPD History</a></li>
-        @if ($may('consultation_view'))<li><a href="{{ url('/consultations') }}"><i class="glyphicon glyphicon-heart"></i> Consultations</a></li>@endif
-        @if ($may('service_view'))<li><a href="{{ url('/opd/visit-fees') }}"><i class="glyphicon glyphicon-usd"></i> Visit Fees</a></li>@endif
-      </ul>
-    </li>
-    @endif
+
+    <li class="nav-header">IPD &amp; Clinical</li>
+
     @if ($may('admission_view'))
     <li>
       <a class="{{ $active('admissions') ? 'active' : '' }}" href="{{ url('/admissions') }}">
@@ -105,24 +113,22 @@ $active = function ($prefixes) use ($here) {
       </a>
     </li>
     @endif
-    @if ($may('bed_view'))
+    @if ($may('bed_view') || $may('ward_view'))
     <li>
-      <a class="{{ $active('beds') ? 'active' : '' }}" href="{{ url('/beds') }}">
-        <i class="fas fa-bed"></i><span class="hidden-tablet"> Beds</span>
+      <a class="dropmenu {{ $active('beds') ? 'active' : '' }}" href="#">
+        <i class="fas fa-bed"></i><span class="hidden-tablet"> Wards &amp; Beds</span>
+        <span class="pull-right"><i class="glyphicon glyphicon-chevron-down"></i></span>
       </a>
+      <ul style="{{ $active('beds') ? '' : 'display:none;' }}">
+        @if ($may('bed_view'))<li><a href="{{ url('/beds') }}"><i class="glyphicon glyphicon-bed"></i> Bed Board</a></li>@endif
+        @if ($may('ward_view'))<li><a href="{{ url('/beds/categories') }}"><i class="glyphicon glyphicon-th-list"></i> Ward Types</a></li>@endif
+      </ul>
     </li>
     @endif
     @if ($may('prescription_view'))
     <li>
       <a class="{{ $active('prescriptions') ? 'active' : '' }}" href="{{ url('/prescriptions') }}">
         <i class="fas fa-file-prescription"></i><span class="hidden-tablet"> Prescriptions</span>
-      </a>
-    </li>
-    @endif
-    @if ($may('medicine_view'))
-    <li>
-      <a class="{{ $active('medicines') ? 'active' : '' }}" href="{{ url('/medicines') }}">
-        <i class="fas fa-pills"></i><span class="hidden-tablet"> Medicines</span>
       </a>
     </li>
     @endif
@@ -140,6 +146,13 @@ $active = function ($prefixes) use ($here) {
       </a>
     </li>
     @endif
+    @if ($may('medicine_view'))
+    <li>
+      <a class="{{ $active('medicines') ? 'active' : '' }}" href="{{ url('/medicines') }}">
+        <i class="fas fa-pills"></i><span class="hidden-tablet"> Medicines</span>
+      </a>
+    </li>
+    @endif
     @if ($may('pharmacy_stock_view'))
     <li>
       <a class="{{ $active('pharmacy') ? 'active' : '' }}" href="{{ url('/pharmacy') }}">
@@ -147,10 +160,33 @@ $active = function ($prefixes) use ($here) {
       </a>
     </li>
     @endif
+
+    <li class="nav-header">Billing &amp; Accounts</li>
+
     @if ($may('invoice_view'))
     <li>
       <a class="{{ $active('invoices') ? 'active' : '' }}" href="{{ url('/invoices') }}">
         <i class="fas fa-file-invoice-dollar"></i><span class="hidden-tablet"> Invoices</span>
+      </a>
+    </li>
+    @endif
+    @if ($may('cash_close') || $may('view_payment_reports') || $may('payment_add'))
+    <li>
+      <a class="dropmenu {{ $active(['cash-close', 'day-book', 'settlement']) ? 'active' : '' }}" href="#">
+        <i class="fas fa-cash-register"></i><span class="hidden-tablet"> Front Desk Cash</span>
+        <span class="pull-right"><i class="glyphicon glyphicon-chevron-down"></i></span>
+      </a>
+      <ul style="{{ $active(['cash-close', 'day-book', 'settlement']) ? '' : 'display:none;' }}">
+        @if ($may('cash_close'))<li><a href="{{ url('/cash-close') }}"><i class="glyphicon glyphicon-lock"></i> Shift Cash Close</a></li>@endif
+        @if ($may('view_payment_reports'))<li><a href="{{ url('/day-book') }}"><i class="glyphicon glyphicon-book"></i> Day Book</a></li>@endif
+        @if ($may('payment_add'))<li><a href="{{ url('/settlement') }}"><i class="glyphicon glyphicon-check"></i> Final Settlement</a></li>@endif
+      </ul>
+    </li>
+    @endif
+    @if ($may('doctor_share_view'))
+    <li>
+      <a class="{{ $active('doctor-share') ? 'active' : '' }}" href="{{ url('/doctor-share') }}">
+        <i class="fas fa-handshake"></i><span class="hidden-tablet"> Doctor Share</span>
       </a>
     </li>
     @endif
@@ -166,41 +202,31 @@ $active = function ($prefixes) use ($here) {
       </a>
     </li>
     @endif
+    @if ($may('accounting'))
     <li>
-      <a class="{{ $active('search') ? 'active' : '' }}" href="{{ url('/search') }}">
-        <i class="fas fa-search"></i><span class="hidden-tablet"> Search Patients</span>
+      <a class="dropmenu {{ $active('accounting') ? 'active' : '' }}" href="#">
+        <i class="fas fa-calculator"></i><span class="hidden-tablet"> Accounting</span>
+        <span class="pull-right"><i class="glyphicon glyphicon-chevron-down"></i></span>
       </a>
+      <ul style="{{ $active('accounting') ? '' : 'display:none;' }}">
+        <li><a href="{{ url('/accounting/income') }}"><i class="glyphicon glyphicon-plus"></i> Add Income</a></li>
+        <li><a href="{{ url('/accounting/incomelist') }}"><i class="glyphicon glyphicon-list"></i> Income List</a></li>
+        <li><a href="{{ url('/accounting/expence') }}"><i class="glyphicon glyphicon-minus"></i> Add Expense</a></li>
+        <li><a href="{{ url('/accounting/expencelist') }}"><i class="glyphicon glyphicon-list"></i> Expense List</a></li>
+        <li><a href="{{ url('/accounting/sectors') }}"><i class="glyphicon glyphicon-tags"></i> Sectors</a></li>
+        <li><a href="{{ url('/accounting/report') }}"><i class="glyphicon glyphicon-stats"></i> Report</a></li>
+        <li><a href="{{ url('/accounting/reportsum') }}"><i class="glyphicon glyphicon-stats"></i> Summary Report</a></li>
+      </ul>
     </li>
+    @endif
+
+    <li class="nav-header">Reports &amp; Staff</li>
 
     <li>
       <a class="{{ $active('reports') ? 'active' : '' }}" href="{{ url('/reports') }}">
         <i class="fas fa-chart-bar"></i><span class="hidden-tablet"> Reports</span>
       </a>
     </li>
-
-    @if ($may('cash_close') || $may('view_payment_reports') || $may('payment_add'))
-    <li>
-      <a class="dropmenu {{ $active(['cash-close', 'day-book', 'settlement']) ? 'active' : '' }}" href="#">
-        <i class="fas fa-cash-register"></i><span class="hidden-tablet"> Front Desk Cash</span>
-        <span class="pull-right"><i class="glyphicon glyphicon-chevron-down"></i></span>
-      </a>
-      <ul style="{{ $active(['cash-close', 'day-book', 'settlement']) ? '' : 'display:none;' }}">
-        @if ($may('cash_close'))<li><a href="{{ url('/cash-close') }}"><i class="glyphicon glyphicon-lock"></i> Sale Close</a></li>@endif
-        @if ($may('view_payment_reports'))<li><a href="{{ url('/day-book') }}"><i class="glyphicon glyphicon-book"></i> Day Book</a></li>@endif
-        @if ($may('payment_add'))<li><a href="{{ url('/settlement') }}"><i class="glyphicon glyphicon-check"></i> Final Settlement</a></li>@endif
-      </ul>
-    </li>
-    @endif
-    @if ($may('doctor_share_view'))
-    <li>
-      <a class="{{ $active('doctor-share') ? 'active' : '' }}" href="{{ url('/doctor-share') }}">
-        <i class="fas fa-handshake"></i><span class="hidden-tablet"> Doctor Share</span>
-      </a>
-    </li>
-    @endif
-
-    <li class="nav-header">People</li>
-
     @if ($may('department_view'))
     <li>
       <a class="{{ $active('departments') ? 'active' : '' }}" href="{{ url('/departments') }}">
@@ -230,27 +256,8 @@ $active = function ($prefixes) use ($here) {
     </li>
     @endif
 
-    @if ($may('accounting'))
-    <li class="nav-header">Money</li>
-
-    <li>
-      <a class="dropmenu {{ $active('accounting') ? 'active' : '' }}" href="#">
-        <i class="fas fa-calculator"></i><span class="hidden-tablet"> Accounting</span>
-        <span class="pull-right"><i class="glyphicon glyphicon-chevron-down"></i></span>
-      </a>
-      <ul style="{{ $active('accounting') ? '' : 'display:none;' }}">
-        <li><a href="{{ url('/accounting/income') }}"><i class="glyphicon glyphicon-plus"></i> Add Income</a></li>
-        <li><a href="{{ url('/accounting/incomelist') }}"><i class="glyphicon glyphicon-list"></i> Income List</a></li>
-        <li><a href="{{ url('/accounting/expence') }}"><i class="glyphicon glyphicon-minus"></i> Add Expense</a></li>
-        <li><a href="{{ url('/accounting/expencelist') }}"><i class="glyphicon glyphicon-list"></i> Expense List</a></li>
-        <li><a href="{{ url('/accounting/sectors') }}"><i class="glyphicon glyphicon-tags"></i> Sectors</a></li>
-        <li><a href="{{ url('/accounting/report') }}"><i class="glyphicon glyphicon-stats"></i> Report</a></li>
-        <li><a href="{{ url('/accounting/reportsum') }}"><i class="glyphicon glyphicon-stats"></i> Summary Report</a></li>
-      </ul>
-    </li>
-    @endif
-
     @if ($isAdmin)
+    @if (config('hospital.show_comm_addons'))
     <li class="nav-header">Communication</li>
 
     <li>
@@ -278,6 +285,7 @@ $active = function ($prefixes) use ($here) {
         <li><a href="{{ url('/ictcore/fees') }}"><i class="glyphicon glyphicon-credit-card"></i> Payment Reminders</a></li>
       </ul>
     </li>
+    @endif
 
     <li class="nav-header">Administration</li>
 

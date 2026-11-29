@@ -31,8 +31,9 @@ $permision[] = $permission->permission_name;
         http://twitter.com/halalit_usman
         ===
     -->
+    @php($hosp = hospital_info())
     <meta charset="utf-8">
-    <title>@if(Session::get('inName')=='') ICTHospital @else {{Session::get('inName')}} @endif</title>
+    <title>{{ $hosp['name'] }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}" />
 
@@ -373,6 +374,20 @@ table i {
     }
   </style>
   <link href="{{ asset('css/icthospital-ui.css') }}?v=2026.10" rel="stylesheet">
+  <style>
+    .print-only { display: none; }
+    @media print {
+      .menu-sidebar2, .header-desktop2, .copyright, .box-icon, .btn, .noprint, .no-print, .alert { display: none !important; }
+      .main-content { padding-left: 0 !important; padding-top: 0 !important; margin: 0 !important; }
+      .page-wrapper, .page-container2, .section__content, .container-fluid { padding: 0 !important; margin: 0 !important; background: #fff !important; }
+      .box-inner { border: 0 !important; box-shadow: none !important; }
+      .box-header { border-bottom: 2px solid #333 !important; padding: 6px 0 !important; }
+      .box-content { padding: 10px 0 !important; }
+      .print-only { display: block !important; }
+      body { background: #fff !important; color: #000 !important; font-size: 12px !important; }
+      a[href]:after { content: none !important; }
+    }
+  </style>
 </head>
 
 <body @if(Request::is('student/create-file')) @else class="animsition" @endif>
@@ -399,12 +414,9 @@ table i {
                         <div class="header-wrap2">
                             <div class="logo d-block d-lg-none">
 
-                                <a class="js-arrow" href="#">
-                                    @if(Session::get('inName')=='' || Session::get('inName')=='ICTHospital')
-                                    <img src="{{ asset('img/brand/icthospital-logo.svg') }}" alt="ICTHospital" style="height:34px" />
-                                    @else
-                                      <h2>{{Session::get('inName')}}</h2>
-                                    @endif
+                                <a class="js-arrow" href="{{ url('/dashboard') }}" style="display:flex;align-items:center;gap:8px;text-decoration:none;">
+                                    <img src="{{ asset($hosp['logo']) }}" alt="{{ $hosp['short_name'] }}" style="height:30px" />
+                                    <span style="font-weight:700;font-size:15px;color:#0B2B4A;">{{ $hosp['short_name'] }}</span>
                                 </a>
                             </div>
                             <div class="header-button-item js-item-menu">
@@ -684,9 +696,9 @@ table i {
                           <div class="row">
                             <div class="col-md-12">
                                 <div class="copyright">
-                                   <p class="col-md-9 col-sm-9 col-xs-12 copyright"> <a href="#" target="_blank">{{Session::get('inName')}}</a> &copy;<?php echo date("Y");?></p>
-                                    <p class="col-md-3 col-sm-3 col-xs-12 powered-by">Developed by:
-                                    <a href="https://www.ictinnovations.com/" target="_blank" rel="noopener">ICT Innovations</a></p>
+                                   <p class="col-md-9 col-sm-9 col-xs-12 copyright"> <a href="{{ url('/dashboard') }}">{{ $hosp['name'] }}</a> &copy;<?php echo date("Y");?></p>
+                                    <p class="col-md-3 col-sm-3 col-xs-12 powered-by">Powered by
+                                    <a href="https://www.ictinnovations.com/" target="_blank" rel="noopener">ICTHospital</a></p>
                                 </div>
                             </div>
                         </div>

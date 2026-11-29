@@ -9,8 +9,9 @@
       Part of ICTHospital <https://www.icthospital.com>
       Licensed under the GNU General Public License v3.0.
     --}}
+    @php($hosp = hospital_info())
     <meta charset="utf-8">
-    <title>Sign in · {{ $institute->name ?? 'ICTHospital' }}</title>
+    <title>Sign in · {{ $hosp['name'] }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" type="image/svg+xml" href="{{ asset('img/brand/icthospital-mark.svg') }}">
@@ -58,24 +59,27 @@
 <body>
 <div class="ih-login">
     <aside class="ih-side">
-        <img src="{{ asset('img/brand/icthospital-logo-white.svg') }}" alt="ICTHospital">
+        <div style="display:flex;align-items:center;gap:12px;">
+            <img src="{{ asset($hosp['logo']) }}" alt="{{ $hosp['short_name'] }}" style="height:48px;">
+            <span style="color:#fff;font-size:20px;font-weight:700;">{{ $hosp['short_name'] }}</span>
+        </div>
         <div style="position:relative;z-index:1">
-            <h1>Run your hospital from one place.</h1>
-            <p>Patients, appointments, wards, pharmacy, laboratory and billing, with the front desk and the doctors on the same record.</p>
+            <h1>{{ $hosp['name'] }}</h1>
+            <p>OPD queue, IPD ward &amp; bed management, billing, and hospital administration in one place.</p>
             <ul>
-                <li><i class="fas fa-user-injured"></i> Patient records and medical history</li>
-                <li><i class="fas fa-stethoscope"></i> OPD tokens, consultations and prescriptions</li>
-                <li><i class="fas fa-file-invoice-dollar"></i> Billing, cash closing and doctor share</li>
+                <li><i class="fas fa-user-injured"></i> Patient registration &amp; OPD token queue</li>
+                <li><i class="fas fa-procedures"></i> IPD ward board, admissions &amp; discharge</li>
+                <li><i class="fas fa-file-invoice-dollar"></i> Billing, UPI/Card/TPA receipts &amp; Day Book</li>
             </ul>
         </div>
-        <small>ICTHospital by ICT Innovations</small>
+        <small>{{ $hosp['address'] }}@if($hosp['phone']) · {{ $hosp['phone'] }}@endif</small>
     </aside>
 
     <main class="ih-main">
         <div class="ih-card">
-            <img class="ih-mobile-logo" src="{{ asset('img/brand/icthospital-logo.svg') }}" alt="ICTHospital">
+            <img class="ih-mobile-logo" src="{{ asset($hosp['logo']) }}" alt="{{ $hosp['short_name'] }}">
             <h2>Sign in</h2>
-            <p class="ih-sub">Welcome to {{ $institute->name ?? 'ICTHospital' }}. Use your staff account.</p>
+            <p class="ih-sub">Welcome to {{ $hosp['name'] }}. Use your staff account.</p>
 
             @if (Session::get('message'))
                 <div class="ih-alert ok"><i class="fas fa-check-circle"></i><span>{{ Session::get('message') }}</span></div>
@@ -101,7 +105,7 @@
                 <button type="submit" class="ih-btn">Sign in</button>
             </form>
 
-            <div class="ih-foot">&copy; {{ date('Y') }} {{ $institute->name ?? 'ICTHospital' }} · Developed by <a href="https://www.ictinnovations.com/" target="_blank" rel="noopener">ICT Innovations</a></div>
+            <div class="ih-foot">&copy; {{ date('Y') }} {{ $hosp['name'] }} · Powered by <a href="https://www.ictinnovations.com/" target="_blank" rel="noopener">ICTHospital</a></div>
         </div>
     </main>
 </div>

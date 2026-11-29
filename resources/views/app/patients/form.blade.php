@@ -145,8 +145,8 @@
                                     <span class="help-block">Decides which price list the patient's invoices use.</span>
                                 </div>
                                 <div class="col-md-3 form-group">
-                                    <label>CNIC</label>
-                                    <input type="text" name="cnic" class="form-control" placeholder="12345-1234567-1" value="{{ old('cnic', $patient->cnic) }}">
+                                    <label>Aadhaar / ID No.</label>
+                                    <input type="text" name="cnic" class="form-control" placeholder="1234-5678-9012" value="{{ old('cnic', $patient->cnic) }}">
                                 </div>
                                 <div class="col-md-3 form-group">
                                     <label>City</label>

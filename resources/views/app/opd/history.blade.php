@@ -39,13 +39,13 @@
                                 <td>{{ $v->checked_in_at ? \Carbon\Carbon::parse($v->checked_in_at)->format('H:i') : '-' }} / {{ $v->checked_out_at ? \Carbon\Carbon::parse($v->checked_out_at)->format('H:i') : '-' }}</td>
                                 <td>{{ $mins($v->checked_in_at, $v->consult_started_at) ?? '-' }} / {{ $mins($v->consult_started_at, $v->checked_out_at) ?? '-' }} min</td>
                                 <td>{{ ucfirst($v->status) }}</td>
-                                <td class="text-right">{{ $inv ? number_format((float) $inv->gross_total, 2) . ' (' . $inv->settlement() . ')' : '' }}</td>
+                                <td class="text-right">{{ $inv ? format_currency($inv->gross_total) . ' (' . $inv->settlement() . ')' : '' }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="9" class="text-muted">No visits in this range.</td></tr>
                         @endforelse
                         </tbody>
-                        @if ($invoices->isNotEmpty())<tfoot><tr><th colspan="8" class="text-right">Total</th><th class="text-right">{{ number_format($invoices->sum('gross_total'), 2) }}</th></tr></tfoot>@endif
+                        @if ($invoices->isNotEmpty())<tfoot><tr><th colspan="8" class="text-right">Total</th><th class="text-right">{{ format_currency($invoices->sum('gross_total')) }}</th></tr></tfoot>@endif
                     </table>
                     </div>
                 </div>

@@ -32,7 +32,7 @@
                         <thead><tr><th>Doctor</th><th class="text-right">Pending</th><th class="text-right">Approved</th><th class="text-right">Paid</th><th class="text-right">Hospital keeps</th></tr></thead>
                         <tbody>
                         @foreach ($byDoctor as $id => $t)
-                            <tr><td>{{ $doctorNames[$id] ?? $id }}</td><td class="text-right">{{ number_format($t['pending'], 2) }}</td><td class="text-right">{{ number_format($t['approved'], 2) }}</td><td class="text-right">{{ number_format($t['paid'], 2) }}</td><td class="text-right">{{ number_format($t['hospital'], 2) }}</td></tr>
+                            <tr><td>{{ $doctorNames[$id] ?? $id }}</td><td class="text-right">{{ format_currency($t['pending']) }}</td><td class="text-right">{{ format_currency($t['approved']) }}</td><td class="text-right">{{ format_currency($t['paid']) }}</td><td class="text-right">{{ format_currency($t['hospital']) }}</td></tr>
                         @endforeach
                         </tbody>
                     </table>
@@ -58,9 +58,9 @@
                                     <td>{{ optional($s->item)->name }}</td>
                                     <td>{{ $doctorNames[$s->doctor_id] ?? $s->doctor_id }}</td>
                                     <td>{{ ucfirst($s->role) }}</td>
-                                    <td class="text-right">{{ number_format((float) $s->base_amount, 2) }}</td>
+                                    <td class="text-right">{{ format_currency($s->base_amount) }}</td>
                                     <td class="text-right">{{ rtrim(rtrim($s->percent, '0'), '.') }}</td>
-                                    <td class="text-right"><strong>{{ number_format((float) $s->amount, 2) }}</strong></td>
+                                    <td class="text-right"><strong>{{ format_currency($s->amount) }}</strong></td>
                                     <td>{!! $settled ? '<span class="label label-success">Paid</span>' : '<span class="label label-warning">Unpaid</span>' !!}</td>
                                     <td>{{ ucfirst($s->status) }}{{ $s->payout_ref ? ' (' . $s->payout_ref . ')' : '' }}</td>
                                 </tr>
@@ -69,7 +69,7 @@
                             @endforelse
                             </tbody>
                             @if ($shares->isNotEmpty())
-                            <tfoot><tr><th colspan="{{ $canApprove ? 9 : 8 }}" class="text-right">Total</th><th class="text-right">{{ number_format($shares->sum('amount'), 2) }}</th><th colspan="2"></th></tr></tfoot>
+                            <tfoot><tr><th colspan="{{ $canApprove ? 9 : 8 }}" class="text-right">Total</th><th class="text-right">{{ format_currency($shares->sum('amount')) }}</th><th colspan="2"></th></tr></tfoot>
                             @endif
                         </table>
                         </div>

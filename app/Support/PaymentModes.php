@@ -18,7 +18,7 @@ namespace App\Support;
 
 class PaymentModes
 {
-    public const MODES = ['Cash', 'Bank transfer', 'Card', 'Cheque', 'Online'];
+    public const MODES = ['Cash', 'UPI', 'Card', 'Insurance/TPA', 'Bank transfer', 'Cheque'];
 
     public const WRITE_OFF = 'Write-off';
 
@@ -30,7 +30,7 @@ class PaymentModes
         if ($m === '' || $m === 'cash') {
             return 'cash';
         }
-        if (strpos($m, 'bank') !== false || strpos($m, 'transfer') !== false) {
+        if (strpos($m, 'upi') !== false || strpos($m, 'bank') !== false || strpos($m, 'transfer') !== false) {
             return 'bank_transfer';
         }
         if (strpos($m, 'card') !== false || strpos($m, 'pos') !== false) {
@@ -50,6 +50,6 @@ class PaymentModes
 
     public static function labels()
     {
-        return ['cash' => 'Cash', 'bank_transfer' => 'Bank transfer', 'card' => 'Card', 'cheque' => 'Cheque', 'other' => 'Other'];
+        return ['cash' => 'Cash', 'bank_transfer' => 'UPI / Bank transfer', 'card' => 'Card', 'cheque' => 'Cheque', 'other' => 'Insurance / TPA / Other'];
     }
 }

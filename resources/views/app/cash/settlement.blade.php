@@ -13,9 +13,19 @@
             <div class="box-inner">
                 <div class="box-header well">
                     <h2><i class="glyphicon glyphicon-check"></i> Final settlement{{ $patient ? ': ' . $patient->name . ' (' . $patient->patient_id . ')' : '' }}</h2>
+                    @if ($patient)
+                        <div class="box-icon">
+                            <button type="button" onclick="window.print()" class="btn btn-default btn-sm"><i class="glyphicon glyphicon-print"></i> Print Statement</button>
+                        </div>
+                    @endif
                 </div>
                 <div class="box-content">
-                    <form method="get" class="form-inline" style="margin-bottom:14px">
+                    @php($hosp = hospital_info())
+                    <div class="print-only" style="margin-bottom:12px;border-bottom:1px solid #ccc;padding-bottom:6px;">
+                        <strong style="font-size:16px;">{{ $hosp['name'] }}</strong><br>
+                        <small>{{ $hosp['address'] }}@if($hosp['phone']) &middot; {{ $hosp['phone'] }}@endif</small>
+                    </div>
+                    <form method="get" class="form-inline noprint" style="margin-bottom:14px">
                         <label>Patient</label>
                         <select name="patient" class="form-control" onchange="this.form.submit()">
                             <option value="">Choose a patient</option>
@@ -26,7 +36,7 @@
                     @if ($patient)
                         <div class="row">
                             @foreach (['Base price' => $base, 'Discount' => $discount, 'Net amount' => $net, 'Paid' => $paid, 'Written off' => $writtenOff, 'Receivable' => $receivable] as $label => $value)
-                                <div class="col-md-2 col-xs-6"><div class="well well-sm text-center" style="{{ $label === 'Receivable' && $value > 0 ? 'background:#fcf8e3' : '' }}"><small>{{ $label }}</small><br><strong style="font-size:17px">{{ number_format($value, 2) }}</strong></div></div>
+                                <div class="col-md-2 col-xs-6"><div class="well well-sm text-center" style="{{ $label === 'Receivable' && $value > 0 ? 'background:#fcf8e3' : '' }}"><small>{{ $label }}</small><br><strong style="font-size:17px">{{ format_currency($value) }}</strong></div></div>
                             @endforeach
                         </div>
 
@@ -38,9 +48,9 @@
                                 <tr>
                                     <td><a href="{{ url('/invoices/' . $inv->id) }}">#{{ $inv->id }}</a></td><td>{{ $inv->date }}</td><td>{{ strtoupper($inv->care_setting ?: 'opd') }}</td>
                                     <td>{{ \Illuminate\Support\Str::limit($inv->items->map->summary()->implode(', '), 60) }}</td>
-                                    <td class="text-right">{{ number_format((float) $inv->amount, 2) }}</td><td class="text-right">{{ number_format((float) $inv->discount, 2) }}</td>
-                                    <td class="text-right">{{ number_format((float) $inv->gross_total, 2) }}</td><td class="text-right">{{ number_format($inv->paid(), 2) }}</td>
-                                    <td class="text-right">{{ number_format($inv->balance(), 2) }}</td><td>{{ ucfirst($inv->settlement()) }}</td>
+                                    <td class="text-right">{{ format_currency($inv->amount) }}</td><td class="text-right">{{ format_currency($inv->discount) }}</td>
+                                    <td class="text-right">{{ format_currency($inv->gross_total) }}</td><td class="text-right">{{ format_currency($inv->paid()) }}</td>
+                                    <td class="text-right">{{ format_currency($inv->balance()) }}</td><td>{{ ucfirst($inv->settlement()) }}</td>
                                 </tr>
                             @empty
                                 <tr><td colspan="10" class="text-muted">No invoices for this patient.</td></tr>
@@ -50,6 +60,7 @@
                         </div>
 
                         @if ($receivable > 0)
+                            <div class="noprint">
                             <h4>Settle</h4>
                             <form method="post" action="{{ url('/settlement/' . $patient->id) }}" class="row">
                                 {{ csrf_field() }}
@@ -63,9 +74,11 @@
                                 <div class="col-md-2 form-group"><label>&nbsp;</label><button class="btn btn-primary btn-block">Final settlement</button></div>
                             </form>
                             <p class="help-block">The amount is applied to the oldest invoices first. A write-off settles what is left without counting as money collected.</p>
+                            </div>
                         @else
                             <p class="text-success"><strong>Nothing outstanding.</strong></p>
                         @endif
+                        <p class="print-only" style="margin-top:36px">Cashier / Billing Officer ______________________ &nbsp; &nbsp; Patient / Attendant ______________________</p>
                     @endif
                 </div>
             </div>

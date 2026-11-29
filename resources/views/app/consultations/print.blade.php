@@ -14,12 +14,13 @@
   body { font-family: Arial, sans-serif; max-width: 190mm; margin: 12px auto; color: #111; font-size: 13px; }
   h1 { font-size: 18px; margin: 0; } h2 { font-size: 14px; margin: 14px 0 4px; border-bottom: 1px solid #ccc; }
   .meta td { padding: 2px 10px 2px 0; } p { margin: 3px 0; white-space: pre-line; }
-  @media print { button { display: none; } }
+  @media print { button { display: none; } body { margin: 0; max-width: 100%; } }
 </style>
 </head>
 <body>
-@php($institute = \Illuminate\Support\Facades\Schema::hasTable('institute') && \Illuminate\Support\Facades\Schema::hasColumn('institute', 'name') ? \Illuminate\Support\Facades\DB::table('institute')->value('name') : null)
-<h1>{{ $institute ?: 'Outpatient consultation' }}</h1>
+@php($hosp = hospital_info())
+<h1>{{ $hosp['name'] }}</h1>
+<div style="font-size:11px;color:#555;margin-bottom:8px;">{{ $hosp['address'] }}@if($hosp['phone']) &middot; {{ $hosp['phone'] }}@endif</div>
 <table class="meta">
   <tr><td><strong>Patient</strong></td><td>{{ optional($patient)->name }} (MR {{ optional($patient)->patient_id }})</td><td><strong>Date</strong></td><td>{{ $c->date }}</td></tr>
   <tr><td><strong>Doctor</strong></td><td>{{ optional($doctor)->name }}</td><td><strong>Age / sex</strong></td><td>{{ optional($patient)->age }} {{ optional($patient)->sex }}</td></tr>

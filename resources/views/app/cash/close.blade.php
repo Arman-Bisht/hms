@@ -27,11 +27,11 @@
 
                     <div class="row">
                         @foreach (\App\Support\PaymentModes::labels() as $k => $label)
-                            <div class="col-md-2 col-xs-6"><div class="well well-sm text-center"><small>{{ $label }}</small><br><strong style="font-size:18px">{{ number_format($totals[$k], 2) }}</strong></div></div>
+                            <div class="col-md-2 col-xs-6"><div class="well well-sm text-center"><small>{{ $label }}</small><br><strong style="font-size:18px">{{ format_currency($totals[$k]) }}</strong></div></div>
                         @endforeach
-                        <div class="col-md-2 col-xs-6"><div class="well well-sm text-center" style="background:#dff0d8"><small>Total collected</small><br><strong style="font-size:18px">{{ number_format($totals['total'], 2) }}</strong></div></div>
+                        <div class="col-md-2 col-xs-6"><div class="well well-sm text-center" style="background:#dff0d8"><small>Total collected</small><br><strong style="font-size:18px">{{ format_currency($totals['total']) }}</strong></div></div>
                     </div>
-                    @if ($totals['write_off'] > 0)<p class="text-muted">Write-offs this shift: {{ number_format($totals['write_off'], 2) }} (not money, not in the totals).</p>@endif
+                    @if ($totals['write_off'] > 0)<p class="text-muted">Write-offs this shift: {{ format_currency($totals['write_off']) }} (not money, not in the totals).</p>@endif
 
                     <h4>Current sale <small>{{ $totals['count'] }} payment(s) since the last close</small></h4>
                     <div class="table-responsive">
@@ -45,7 +45,7 @@
                                 <td>{{ optional($p->invoice)->patient_name }}</td>
                                 <td>{{ $p->method ?: 'Cash' }}</td>
                                 <td>{{ $p->reference }}</td>
-                                <td class="text-right">{{ number_format((float) $p->amount, 2) }}</td>
+                                <td class="text-right">{{ format_currency($p->amount) }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="6" class="text-muted">No payments since the last close.</td></tr>
@@ -75,10 +75,10 @@
                                 <td>{{ \Illuminate\Support\Str::of($h->closed_at)->substr(0, 16) }}</td>
                                 <td>{{ $userNames[$h->user_id] ?? $h->user_id }}</td>
                                 <td class="text-right">{{ $h->payments_count }}</td>
-                                <td class="text-right">{{ number_format((float) $h->cash, 2) }}</td>
-                                <td class="text-right">{{ number_format((float) $h->total, 2) }}</td>
-                                <td class="text-right">{{ $h->counted_cash !== null ? number_format((float) $h->counted_cash, 2) : '-' }}</td>
-                                <td class="text-right {{ (float) $h->difference < 0 ? 'text-danger' : '' }}">{{ $h->difference !== null ? number_format((float) $h->difference, 2) : '-' }}</td>
+                                <td class="text-right">{{ format_currency($h->cash) }}</td>
+                                <td class="text-right">{{ format_currency($h->total) }}</td>
+                                <td class="text-right">{{ $h->counted_cash !== null ? format_currency($h->counted_cash) : '-' }}</td>
+                                <td class="text-right {{ (float) $h->difference < 0 ? 'text-danger' : '' }}">{{ $h->difference !== null ? format_currency($h->difference) : '-' }}</td>
                                 <td><a href="{{ url('/cash-close/' . $h->id) }}" class="btn btn-default btn-xs">Slip</a></td>
                             </tr>
                         @empty

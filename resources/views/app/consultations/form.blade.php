@@ -186,7 +186,7 @@
                     <div class="panel-heading">Patient</div>
                     <div class="panel-body small">
                         <strong>{{ $patient->name }}</strong><br>
-                        MR {{ $patient->patient_id }}@if ($patient->cnic) &middot; CNIC {{ $patient->cnic }}@endif<br>
+                        MR {{ $patient->patient_id }}@if ($patient->cnic) &middot; Aadhaar / ID {{ $patient->cnic }}@endif<br>
                         {{ $patient->phone }}<br>
                         Blood group: {{ $patient->bloodgroup ?: '-' }}<br>
                         Doctor: {{ optional($doctor)->name }}<br>

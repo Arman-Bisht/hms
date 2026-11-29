@@ -104,10 +104,12 @@
                                     <input type="time" name="start" id="appt-start" class="form-control" required value="{{ $startValue }}">
                                     <div id="free-slots" style="margin-top:6px"></div>
                                 </div>
+                                @if (config('hospital.show_comm_addons'))
                                 <div class="checkbox">
                                     <label><input type="checkbox" name="video" value="1" {{ old('video', $appointment->mode === 'video') ? 'checked' : '' }}> Video consultation</label>
                                     <span class="help-block">The patient joins from a link; the doctor starts the call from the queue.</span>
                                 </div>
+                                @endif
                                 <div class="form-group">
                                     <label>Length</label>
                                     <input type="number" name="minutes" id="appt-minutes" class="form-control" min="5" max="480"

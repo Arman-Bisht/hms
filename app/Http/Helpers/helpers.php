@@ -111,3 +111,54 @@ if (! function_exists('getrefralindfo')) {
 if (! function_exists('getinstitueinfo')) {
 }
 
+if (! function_exists('hospital_currency')) {
+	function hospital_currency(): string
+	{
+		return (string) config('hospital.currency_symbol', '₹');
+	}
+}
+
+if (! function_exists('format_currency')) {
+	function format_currency($amount, int $decimals = 2): string
+	{
+		$value = (float) ($amount ?? 0);
+		$sign = $value < 0 ? '-' : '';
+
+		return $sign . hospital_currency() . number_format(abs($value), $decimals);
+	}
+}
+
+if (! function_exists('hospital_info')) {
+	function hospital_info(): array
+	{
+		static $cached = null;
+		if ($cached !== null) {
+			return $cached;
+		}
+
+		$row = null;
+		try {
+			if (\Illuminate\Support\Facades\Schema::hasTable('institute')) {
+				$row = \Illuminate\Support\Facades\DB::table('institute')->first();
+			}
+		} catch (\Throwable $e) {
+			$row = null;
+		}
+
+		$dbName = trim((string) ($row->name ?? ''));
+		$useConfigName = $dbName === '' || in_array(strtolower($dbName), ['icthospital', 'ictvission'], true);
+
+		$cached = [
+			'name' => $useConfigName ? (string) config('hospital.name', 'City Care Multi-Speciality Hospital (25 Beds)') : $dbName,
+			'short_name' => (string) config('hospital.short_name', 'City Care Hospital'),
+			'address' => trim((string) ($row->address ?? '')) !== '' ? (string) $row->address : (string) config('hospital.address', ''),
+			'phone' => trim((string) ($row->phoneNo ?? '')) !== '' ? (string) $row->phoneNo : (string) config('hospital.phone', ''),
+			'email' => trim((string) ($row->email ?? '')) !== '' ? (string) $row->email : (string) config('hospital.email', ''),
+			'web' => trim((string) ($row->web ?? '')) !== '' ? (string) $row->web : (string) config('hospital.web', ''),
+			'logo' => (string) config('hospital.logo', 'img/brand/icthospital-mark.svg'),
+		];
+
+		return $cached;
+	}
+}
+

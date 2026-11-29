@@ -35,13 +35,13 @@
                                 <thead><tr><th>Department</th>@foreach ($buckets as $b)<th class="text-right">{{ $b }}</th>@endforeach<th class="text-right">Grand total</th></tr></thead>
                                 <tbody>
                                 @forelse ($byDept as $dept => $row)
-                                    <tr><td>{{ $dept }}</td>@foreach ($buckets as $b)<td class="text-right">{{ number_format($row[$b] ?? 0, 2) }}</td>@endforeach<td class="text-right"><strong>{{ number_format(array_sum($row), 2) }}</strong></td></tr>
+                                    <tr><td>{{ $dept }}</td>@foreach ($buckets as $b)<td class="text-right">{{ format_currency($row[$b] ?? 0) }}</td>@endforeach<td class="text-right"><strong>{{ format_currency(array_sum($row)) }}</strong></td></tr>
                                 @empty
                                     <tr><td colspan="5" class="text-muted">Nothing billed in this range.</td></tr>
                                 @endforelse
                                 </tbody>
                                 @if ($byDept)
-                                <tfoot><tr><th>Grand total</th>@foreach ($buckets as $b)<th class="text-right">{{ number_format(collect($byDept)->sum(fn ($r) => $r[$b] ?? 0), 2) }}</th>@endforeach<th class="text-right">{{ number_format(collect($byDept)->sum(fn ($r) => array_sum($r)), 2) }}</th></tr></tfoot>
+                                <tfoot><tr><th>Grand total</th>@foreach ($buckets as $b)<th class="text-right">{{ format_currency(collect($byDept)->sum(fn ($r) => $r[$b] ?? 0)) }}</th>@endforeach<th class="text-right">{{ format_currency(collect($byDept)->sum(fn ($r) => array_sum($r))) }}</th></tr></tfoot>
                                 @endif
                             </table>
                         </div>
@@ -49,17 +49,17 @@
                             <h4>Collected <small>by payment mode, same days</small></h4>
                             <table class="table table-bordered table-condensed">
                                 @foreach (\App\Support\PaymentModes::labels() as $k => $label)
-                                    <tr><th>{{ $label }}</th><td class="text-right">{{ number_format($collections[$k], 2) }}</td></tr>
+                                    <tr><th>{{ $label }}</th><td class="text-right">{{ format_currency($collections[$k]) }}</td></tr>
                                 @endforeach
-                                <tr class="success"><th>Subtotal</th><td class="text-right"><strong>{{ number_format($collections['total'], 2) }}</strong></td></tr>
-                                @if ($collections['write_off'] > 0)<tr><th class="text-muted">Written off</th><td class="text-right text-muted">{{ number_format($collections['write_off'], 2) }}</td></tr>@endif
+                                <tr class="success"><th>Subtotal</th><td class="text-right"><strong>{{ format_currency($collections['total']) }}</strong></td></tr>
+                                @if ($collections['write_off'] > 0)<tr><th class="text-muted">Written off</th><td class="text-right text-muted">{{ format_currency($collections['write_off']) }}</td></tr>@endif
                             </table>
                         </div>
                     </div>
 
                     @if (! empty($kind_summary))
-                        <h4>By kind of service</h4>
-                        <p>@foreach ($kind_summary as $k => $v)<span class="label label-default" style="margin-right:6px;font-size:12px">{{ \App\Support\ServiceKinds::label($k) }}: {{ number_format($v, 2) }}</span>@endforeach</p>
+                        <h4>By kind of service <small>({{ hospital_currency() }})</small></h4>
+                        <p>@foreach ($kind_summary as $k => $v)<span class="label label-default" style="margin-right:6px;font-size:12px">{{ \App\Support\ServiceKinds::label($k) }}: {{ number_format($v, 2) }} {{ hospital_currency() }}</span>@endforeach</p>
                     @endif
                     <h4>Services consultation wise</h4>
                     <div class="table-responsive">
@@ -68,11 +68,11 @@
                         <tbody>
                         @foreach ($lines as $l)
                             <tr><td>{{ $l['date'] }}</td><td><a href="{{ url('/invoices/' . $l['invoice']) }}">#{{ $l['invoice'] }}</a></td><td>{{ $l['patient'] }}</td><td>{{ $l['type'] }}</td><td>{{ $l['service'] }}</td><td>{{ $l['department'] }}</td>
-                                <td class="text-right">{{ number_format($l['gross'], 2) }}</td><td class="text-right">{{ number_format($l['discount'], 2) }}</td><td class="text-right">{{ number_format($l['net'], 2) }}</td><td class="text-right">{{ number_format($l['doctor'], 2) }}</td><td class="text-right">{{ number_format($l['hospital'], 2) }}</td></tr>
+                                <td class="text-right">{{ format_currency($l['gross']) }}</td><td class="text-right">{{ format_currency($l['discount']) }}</td><td class="text-right">{{ format_currency($l['net']) }}</td><td class="text-right">{{ format_currency($l['doctor']) }}</td><td class="text-right">{{ format_currency($l['hospital']) }}</td></tr>
                         @endforeach
                         </tbody>
                         @if ($lines)
-                        <tfoot><tr><th colspan="6" class="text-right">Total</th>@foreach (['gross', 'discount', 'net', 'doctor', 'hospital'] as $k)<th class="text-right">{{ number_format(collect($lines)->sum($k), 2) }}</th>@endforeach</tr></tfoot>
+                        <tfoot><tr><th colspan="6" class="text-right">Total</th>@foreach (['gross', 'discount', 'net', 'doctor', 'hospital'] as $k)<th class="text-right">{{ format_currency(collect($lines)->sum($k)) }}</th>@endforeach</tr></tfoot>
                         @endif
                     </table>
                     </div>

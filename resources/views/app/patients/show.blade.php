@@ -50,7 +50,7 @@
                                 <tbody>
                                     <tr><th style="width:220px">Patient ID</th><td>{{ $patient->patient_id }}</td></tr>
                                     <tr><th>Patient type</th><td>{{ optional(\App\Models\PatientType::find($patient->patient_type_id))->name ?: 'General' }}</td></tr>
-                                    <tr><th>CNIC</th><td>{{ $patient->cnic ?: '-' }}</td></tr>
+                                    <tr><th>Aadhaar / ID No.</th><td>{{ $patient->cnic ?: '-' }}</td></tr>
                                     <tr><th>Father or guardian</th><td>{{ $patient->father_name ?: '-' }}{{ $patient->guardian_relation ? ' (' . $patient->guardian_relation . ')' : '' }}{{ $patient->guardian_mrn ? ', MR ' . $patient->guardian_mrn : '' }}</td></tr>
                                     <tr><th>Date of birth</th><td>{{ $patient->birthdate ?: '-' }}</td></tr>
                                     <tr><th>Age</th><td>{{ $patient->age !== '' ? $patient->age : '-' }}</td></tr>

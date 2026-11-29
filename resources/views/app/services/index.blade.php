@@ -81,7 +81,7 @@
                                     <th style="width:30%">Service and description</th>
                                     <th style="width:18%">Department</th>
                                     <th style="width:16%">Group</th>
-                                    <th style="width:13%">List price</th>
+                                    <th style="width:13%">List price ({{ hospital_currency() }})</th>
                                     <th style="width:8%">Invoiced</th>
                                     <th style="width:10%"></th>
                                 </tr>

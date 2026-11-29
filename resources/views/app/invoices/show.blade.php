@@ -9,7 +9,7 @@
 @section('style')
 <style>
 @media print {
-    .sidebar-nav, .navbar, .box-icon, .btn, .take-payment { display: none !important; }
+    .take-payment { display: none !important; }
 }
 </style>
 @stop
@@ -43,6 +43,12 @@
                     </div>
                 </div>
                 <div class="box-content">
+
+                    @php($hosp = hospital_info())
+                    <div class="print-only" style="margin-bottom:12px;border-bottom:1px solid #ccc;padding-bottom:6px;">
+                        <strong style="font-size:16px;">{{ $hosp['name'] }}</strong><br>
+                        <small>{{ $hosp['address'] }}@if($hosp['phone']) &middot; {{ $hosp['phone'] }}@endif</small>
+                    </div>
 
                     @if (count($errors) > 0)
                         <div class="alert alert-danger">
@@ -85,8 +91,8 @@
                                 <tr>
                                     <td>{{ $item->name }}</td>
                                     <td class="text-right">{{ $item->quantity }}</td>
-                                    <td class="text-right">{{ number_format((float) $item->unit_price, 2) }}</td>
-                                    <td class="text-right">{{ number_format((float) $item->line_total, 2) }}</td>
+                                    <td class="text-right">{{ format_currency($item->unit_price) }}</td>
+                                    <td class="text-right">{{ format_currency($item->line_total) }}</td>
                                 </tr>
                                 @php($pkg = $item->payment_category_id ? \App\Models\ServicePackageItem::where('package_id', $item->payment_category_id)->get() : collect())
                                 @if ($pkg->isNotEmpty())
@@ -98,27 +104,27 @@
                         <tfoot>
                             <tr>
                                 <th colspan="3" class="text-right">Subtotal</th>
-                                <th class="text-right">{{ number_format((float) $invoice->amount, 2) }}</th>
+                                <th class="text-right">{{ format_currency($invoice->amount) }}</th>
                             </tr>
                             <tr>
                                 <th colspan="3" class="text-right">Discount</th>
-                                <th class="text-right">{{ number_format((float) $invoice->discount, 2) }}</th>
+                                <th class="text-right">{{ format_currency($invoice->discount) }}</th>
                             </tr>
                             <tr>
                                 <th colspan="3" class="text-right">Tax</th>
-                                <th class="text-right">{{ number_format((float) $invoice->vat, 2) }}</th>
+                                <th class="text-right">{{ format_currency($invoice->vat) }}</th>
                             </tr>
                             <tr>
                                 <th colspan="3" class="text-right">Total</th>
-                                <th class="text-right">{{ number_format((float) $invoice->gross_total, 2) }}</th>
+                                <th class="text-right">{{ format_currency($invoice->gross_total) }}</th>
                             </tr>
                             <tr>
                                 <th colspan="3" class="text-right">Paid</th>
-                                <th class="text-right">{{ number_format($invoice->paid(), 2) }}</th>
+                                <th class="text-right">{{ format_currency($invoice->paid()) }}</th>
                             </tr>
                             <tr>
                                 <th colspan="3" class="text-right">Balance</th>
-                                <th class="text-right">{{ number_format($invoice->balance(), 2) }}</th>
+                                <th class="text-right">{{ format_currency($invoice->balance()) }}</th>
                             </tr>
                         </tfoot>
                     </table>
@@ -131,7 +137,7 @@
                             <thead><tr><th>Doctor</th><th>Type</th><th class="text-right">Base</th><th class="text-right">%</th><th class="text-right">Share</th><th>Status</th></tr></thead>
                             <tbody>
                             @foreach ($shares as $sh)
-                                <tr><td>{{ $dn[$sh->doctor_id] ?? $sh->doctor_id }}</td><td>{{ ucfirst($sh->role) }}</td><td class="text-right">{{ number_format((float) $sh->base_amount, 2) }}</td><td class="text-right">{{ rtrim(rtrim($sh->percent, '0'), '.') }}</td><td class="text-right">{{ number_format((float) $sh->amount, 2) }}</td><td>{{ ucfirst($sh->status) }}</td></tr>
+                                <tr><td>{{ $dn[$sh->doctor_id] ?? $sh->doctor_id }}</td><td>{{ ucfirst($sh->role) }}</td><td class="text-right">{{ format_currency($sh->base_amount) }}</td><td class="text-right">{{ rtrim(rtrim($sh->percent, '0'), '.') }}</td><td class="text-right">{{ format_currency($sh->amount) }}</td><td>{{ ucfirst($sh->status) }}</td></tr>
                             @endforeach
                             </tbody>
                         </table>
@@ -149,7 +155,7 @@
                                         <td>{{ $payment->paid_at }}</td>
                                         <td>{{ $payment->method ?: '-' }}</td>
                                         <td>{{ $payment->reference ?: '-' }}</td>
-                                        <td class="text-right">{{ number_format((float) $payment->amount, 2) }}</td>
+                                        <td class="text-right">{{ format_currency($payment->amount) }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>

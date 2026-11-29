@@ -30,7 +30,7 @@
                                 <td>{{ \App\Models\VisitFee::TYPES[$f->visit_type] ?? $f->visit_type }}</td>
                                 <td>{{ \App\Models\VisitFee::SHIFTS[$f->shift] ?? $f->shift }}</td>
                                 <td>{{ $serviceNames[$f->payment_category_id] ?? '' }} @if (in_array($f->id, $unused, true))<span class="label label-warning">Not used</span>@endif</td>
-                                <td class="text-right">{{ $f->fee !== null ? number_format((float) $f->fee, 2) : 'Price list' }}</td>
+                                <td class="text-right">{{ $f->fee !== null ? format_currency($f->fee) : 'Price list' }}</td>
                                 <td>@if ($canEdit)<form method="post" action="{{ url('/opd/visit-fees/' . $f->id) }}">{{ csrf_field() }}<input type="hidden" name="_method" value="DELETE"><button class="btn btn-danger btn-xs">Remove</button></form>@endif</td>
                             </tr>
                         @empty

@@ -15,7 +15,7 @@
             <div class="box-inner">
                 <div data-original-title="" class="box-header well">
                     <h2><i class="glyphicon glyphicon-usd"></i> Debtors
-                        <small>{{ number_format($total, 2) }} outstanding across {{ $rows->count() }} patient(s)</small>
+                        <small>{{ format_currency($total) }} outstanding across {{ $rows->count() }} patient(s)</small>
                     </h2>
                     <div class="box-icon">
                         <a href="{{ url('/reports') }}" class="btn btn-default btn-sm">All reports</a>
@@ -34,7 +34,7 @@
                                 @foreach ($buckets as $label => $amount)
                                     <tr>
                                         <td>{{ $label }}</td>
-                                        <td>{{ number_format($amount, 2) }}</td>
+                                        <td>{{ format_currency($amount) }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -70,7 +70,7 @@
                                         </td>
                                         <td>{{ $row['patient']->phone ?? '' }}</td>
                                         <td>{{ $row['invoices'] }}</td>
-                                        <td>{{ number_format($row['owed'], 2) }}</td>
+                                        <td>{{ format_currency($row['owed']) }}</td>
                                         <td>{{ $row['oldest'] }}</td>
                                         <td>{{ $row['days'] }}</td>
                                     </tr>

@@ -78,15 +78,15 @@
       <div class="ich-sec">Finance</div>
       <div class="row">
         <div class="col-xs-4">
-          <div class="ich-money ich-pos">{{ number_format($income, 2) }}</div>
+          <div class="ich-money ich-pos">{{ format_currency($income) }}</div>
           <div class="ich-label">Received</div>
         </div>
         <div class="col-xs-4">
-          <div class="ich-money ich-neg">{{ number_format($expenses, 2) }}</div>
+          <div class="ich-money ich-neg">{{ format_currency($expenses) }}</div>
           <div class="ich-label">Expenses</div>
         </div>
         <div class="col-xs-4">
-          <div class="ich-money {{ $balance >= 0 ? 'ich-pos' : 'ich-neg' }}">{{ number_format($balance, 2) }}</div>
+          <div class="ich-money {{ $balance >= 0 ? 'ich-pos' : 'ich-neg' }}">{{ format_currency($balance) }}</div>
           <div class="ich-label">Balance</div>
         </div>
       </div>
