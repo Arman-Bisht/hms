@@ -46,7 +46,7 @@ class AdminRouteAccessTest extends TestCase
     {
         $admin = $this->user('Admin', 'admin');
 
-        $this->get('/login/' . $admin->id)->assertRedirect('/');
+        $this->get('/login/' . $admin->id)->assertNotFound();
         $this->assertGuest();
 
         // The old two-segment form of the route must be gone entirely.
@@ -78,11 +78,11 @@ class AdminRouteAccessTest extends TestCase
     {
         $this->addBranch();
 
-        $this->get('/branches')->assertRedirect('/')->assertDontSee('branch-secret');
+        $this->get('/branches')->assertNotFound()->assertDontSee('branch-secret');
         $this->post('/branch', [
             'branchname' => ['Evil'], 'url' => ['https://evil.example.test'],
             'username' => ['x'], 'password' => ['y'],
-        ])->assertRedirect('/');
+        ])->assertNotFound();
 
         $this->assertSame(['North'], DB::table('branches')->pluck('branch_name')->all());
     }
@@ -110,6 +110,7 @@ class AdminRouteAccessTest extends TestCase
         $this->get('/users')->assertDontSee('doctor@example.test');
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('retired-module')]
     public function test_admin_can_impersonate_and_logout_returns_to_the_real_admin(): void
     {
         $admin = $this->user('Admin', 'admin');

@@ -17,7 +17,8 @@
                     <h2><i class="glyphicon glyphicon-usd"></i> Debtors
                         <small>{{ format_currency($total) }} outstanding across {{ $rows->count() }} patient(s)</small>
                     </h2>
-                    <div class="box-icon">
+                    <div class="box-icon noprint">
+                        <button type="button" class="btn btn-default btn-sm" onclick="window.print()">Print Report</button>
                         <a href="{{ url('/reports') }}" class="btn btn-default btn-sm">All reports</a>
                     </div>
                 </div>

@@ -14,6 +14,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Permission;
+use App\Support\Permissions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -65,30 +66,22 @@ class PermissionController extends Controller
         //
     }
 
-    /**
-     * Rewrite the whole permission table from the submitted grid.
-     *
-     * The table is rebuilt rather than updated because the grid always posts every
-     * permission for every role, and an unticked box arrives as an absent key.
-     */
     public function store(Request $request)
     {
-        $fields = $this->fields();
+        $fields = array_map([Permissions::class, 'key'], $this->fields());
+        $groups = array_intersect(
+            array_keys($this->groups()),
+            (array) $request->input('edited_groups', [])
+        );
 
-        DB::transaction(function () use ($request, $fields) {
-            // delete(), not truncate(): TRUNCATE is DDL, so MariaDB commits the
-            // open transaction underneath us and the wrapper then fails with
-            // "There is no active transaction".
-            DB::table('permission')->delete();
+        DB::transaction(function () use ($request, $fields, $groups) {
+            DB::table('permission')->whereIn('permission_group', $groups)
+                ->whereIn('permission_name', $fields)->delete();
 
             $rows = [];
-
-            foreach (array_keys($this->groups()) as $group) {
+            foreach ($groups as $group) {
                 $granted = (array) $request->input($group, []);
-
-                foreach ($fields as $field) {
-                    $name = str_replace(' ', '_', strtolower($field));
-
+                foreach ($fields as $name) {
                     $rows[] = [
                         'permission_name' => $name,
                         'permission_group' => $group,
@@ -101,6 +94,8 @@ class PermissionController extends Controller
                 DB::table('permission')->insert($chunk);
             }
         });
+
+        Permissions::flush();
 
         return Redirect::to('/permission')->with('success', 'Permissions saved.');
     }

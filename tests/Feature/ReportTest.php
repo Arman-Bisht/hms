@@ -61,9 +61,10 @@ class ReportTest extends TestCase
 
     public function test_the_report_menu_opens(): void
     {
-        $this->get('/reports')->assertOk()->assertSee('Outstanding lab work');
+        $this->get('/reports')->assertOk()->assertSee('Admissions and Discharges')->assertSee('Billing Day Book')->assertDontSee('Outstanding lab work');
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('retired-module')]
     public function test_outstanding_lab_work_lists_only_the_unreported_test(): void
     {
         $hb = LabCategory::create(['category' => 'Haemoglobin']);
@@ -88,6 +89,7 @@ class ReportTest extends TestCase
             ->assertDontSee('Haemoglobin');
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('retired-module')]
     public function test_a_test_waiting_more_than_three_days_counts_as_overdue(): void
     {
         $lab = Lab::create([
@@ -100,6 +102,7 @@ class ReportTest extends TestCase
             ->assertSee('1 over three days');
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('retired-module')]
     public function test_drug_usage_shows_prescribed_against_dispensed(): void
     {
         $prescription = Prescription::create([
@@ -128,6 +131,7 @@ class ReportTest extends TestCase
         $response->assertSee('120.00');
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('retired-module')]
     public function test_drug_usage_respects_the_date_range(): void
     {
         $old = Prescription::create([

@@ -46,6 +46,7 @@ class BranchPackageVideoTest extends TestCase
             'date' => now()->addDay()->toDateString(), 'start' => '10:00', 'minutes' => 15, 'status' => 'scheduled'], $extra));
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('retired-module')]
     public function test_a_video_visit_gets_an_unguessable_room_that_survives_edits(): void
     {
         $this->book(['video' => 1])->assertSessionHasNoErrors();
@@ -61,6 +62,7 @@ class BranchPackageVideoTest extends TestCase
         $this->get('/appointments/' . $a->id)->assertOk()->assertSee('https://meet.jit.si/' . $room)->assertSee('Start video call');
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('retired-module')]
     public function test_an_in_person_visit_has_no_room(): void
     {
         $this->book();

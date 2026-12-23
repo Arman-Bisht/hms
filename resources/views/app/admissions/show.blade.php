@@ -10,6 +10,13 @@
 @stop
 @section('content')
 
+    @if (session('success'))
+        <div class="alert alert-success noprint">{{ session('success') }}</div>
+    @endif
+    @foreach ($errors->all() as $error)
+        <div class="alert alert-danger noprint">{{ $error }}</div>
+    @endforeach
+
     @if (Session::get('error'))
         <div class="alert alert-danger">
             <button data-dismiss="alert" class="close" type="button">&times;</button>
@@ -26,15 +33,17 @@
                         <small>{{ $admission->d_time ? 'discharged' : 'on the ward' }}</small>
                     </h2>
                     <div class="box-icon">
-                        <button type="button" onclick="window.print()" class="btn btn-default btn-sm"><i class="glyphicon glyphicon-print"></i> Print Discharge / Stay Summary</button>
+                        <button type="button" onclick="window.print()" class="btn btn-default btn-sm"><i class="glyphicon glyphicon-print"></i> Print {{ $admission->d_time ? 'Discharge Summary' : 'Stay Summary' }}</button>
                         @if ($patient && \App\Support\Permissions::allows('payment_add'))<a href="{{ url('/settlement?patient=' . $patient->id) }}" class="btn btn-default btn-sm"><i class="glyphicon glyphicon-check"></i> Final Settlement</a>@endif
+                        @if ($patient && \App\Support\Permissions::allows('payment_add'))
+                            <a href="{{ url('/invoices/create?patient=' . $patient->id . '&setting=ipd') }}" class="btn btn-default btn-sm">New Inpatient Invoice</a>
+                        @endif
                         <a href="{{ url('/admissions') }}" class="btn btn-default btn-sm">Back to admissions</a>
                     </div>
                 </div>
                 <div class="box-content">
 
                     @php($hosp = hospital_info())
-                    @php($patientInvoices = $patient ? \App\Models\Payment::with('payments')->where('patient', $patient->id)->orderByDesc('id')->get() : collect())
                     <div class="print-only" style="margin-bottom:14px;border-bottom:2px solid #333;padding-bottom:8px;">
                         <h3 style="margin:0;">{{ $hosp['name'] }}</h3>
                         <div style="font-size:12px;color:#444;">{{ $hosp['address'] }}@if($hosp['phone']) &middot; {{ $hosp['phone'] }}@endif</div>
@@ -55,6 +64,7 @@
                                     @endif
                                 </td>
                             </tr>
+                            <tr><th>Specialty</th><td>{{ $admission->specialtyLabel() }}</td></tr>
                             <tr><th>Ward</th><td>{{ $categories[$admission->category] ?? '-' }}</td></tr>
                             <tr><th>Bed</th><td>{{ $bed ? $bed->number : $admission->number }}</td></tr>
                             <tr><th>Admitted</th><td>{{ $admission->a_time }}</td></tr>
@@ -74,7 +84,7 @@
                     </table>
 
                     @if ($patientInvoices->isNotEmpty())
-                        <h4>Billing Summary</h4>
+                        <h4>Patient Billing History</h4>
                         <table class="table table-bordered table-condensed">
                             <thead><tr><th>Invoice</th><th>Date</th><th>Setting</th><th class="text-right">Total</th><th class="text-right">Paid</th><th class="text-right">Balance</th><th>Status</th></tr></thead>
                             <tbody>
@@ -93,7 +103,7 @@
                         </table>
                     @endif
 
-                    @unless ($admission->d_time)
+                    @if (!$admission->d_time && \App\Support\Permissions::allows('admission_discharge'))
                         <form role="form" method="post"
                               action="{{ url('/admissions/' . $admission->id . '/discharge') }}" class="form-inline noprint">
                             {{ csrf_field() }}
@@ -104,7 +114,7 @@
                             <button type="submit" class="btn btn-primary">Discharge</button>
                             <span class="help-block">Leave the time blank to discharge now.</span>
                         </form>
-                    @endunless
+                    @endif
 
                     <p class="print-only" style="margin-top:42px;">Attending Doctor ______________________ &nbsp; &nbsp; Authorised Signatory ______________________</p>
 

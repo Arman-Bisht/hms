@@ -115,7 +115,7 @@ class CashTest extends TestCase
         $this->invoice(1, ['patient_type_id' => $panel->id]);
 
         $res = $this->get('/day-book');
-        $res->assertOk()->assertSee('General OPD')->assertSee('Panel');
+        $res->assertOk()->assertSee('General OPD')->assertSee('Panel')->assertSee('Print Report');
         $csv = $this->get('/day-book?export=csv');
         $this->assertStringContainsString('"Panel"', $csv->getContent());
         $this->assertStringContainsString('"Private"', $csv->getContent());
@@ -158,7 +158,7 @@ class CashTest extends TestCase
         $this->post('/invoices/' . $inv->id . '/pay', ['amount' => 1000, 'method' => 'Cash']);
         $this->get('/cash-close')->assertOk()->assertSee('Zainab Fatima');
         $this->post('/cash-close', []);
-        $this->get('/cash-close/' . ShiftClose::first()->id)->assertOk()->assertSee('Total collected');
-        $this->get('/settlement?patient=' . $this->patient->id)->assertOk()->assertSee('Receivable');
+        $this->get('/cash-close/' . ShiftClose::first()->id)->assertOk()->assertSee('Total collected')->assertSee('window.print()', false);
+        $this->get('/settlement?patient=' . $this->patient->id)->assertOk()->assertSee('Receivable')->assertSee('Print Statement');
     }
 }

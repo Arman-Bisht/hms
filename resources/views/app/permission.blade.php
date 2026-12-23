@@ -90,7 +90,10 @@ $sections = [
 
           <div id="user-permissions">
             <form role="form" action="{{ url('/permission/create') }}" method="post" enctype="multipart/form-data">
-              <input type="hidden" name="_token" value="{{ csrf_token() }}">
+              @csrf
+              @foreach (array_keys($shown) as $key)
+                <input type="hidden" name="edited_groups[]" value="{{ $key }}">
+              @endforeach
 
               <table style="width:100%" id="permission" class="table responsive table-bordered">
                 <thead>

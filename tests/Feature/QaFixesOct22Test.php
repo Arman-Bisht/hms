@@ -102,6 +102,7 @@ class QaFixesOct22Test extends TestCase
         $this->assertSame(0, Doctor::count());
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('retired-module')]
     public function test_a_staff_member_gets_a_login_in_their_own_role(): void
     {
         $this->actingAs($this->user('admin1', 'Admin'));
@@ -146,21 +147,22 @@ class QaFixesOct22Test extends TestCase
         $this->actingAs($this->user('admin1', 'Admin'));
 
         $this->get('/dashboard')->assertOk()
-            ->assertSee('Messaging')->assertSee('Users and Roles')
-            ->assertSee('Hospital Information')->assertSee('Activity Log');
+            ->assertSee('User Accounts')->assertSee('Permissions')->assertSee('Hospital Information')
+            ->assertDontSee('Messaging')->assertDontSee('Activity Log');
     }
 
     public function test_admin_pages_are_closed_to_other_roles_by_url(): void
     {
         $this->actingAs($this->user('doc1', 'Doctor'));
 
-        foreach (['/institute', '/ictcore', '/template/list', '/message', '/smslog', '/schedule', '/activity'] as $url) {
+        foreach (['/institute', '/users', '/permission'] as $url) {
             $this->get($url)->assertRedirect('page-not-found');
         }
         // Everyone keeps their own profile page.
         $this->get('/settings')->assertOk();
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('retired-module')]
     public function test_the_activity_log_opens_for_an_admin(): void
     {
         $this->actingAs($this->user('admin1', 'Admin'));
@@ -180,6 +182,7 @@ class QaFixesOct22Test extends TestCase
 
     // 3. Medical history reports are private ----------------------------------------------
 
+    #[\PHPUnit\Framework\Attributes\Group('retired-module')]
     public function test_an_uploaded_report_is_private_and_opens_only_for_staff_with_access(): void
     {
         Storage::fake('local');
@@ -210,6 +213,7 @@ class QaFixesOct22Test extends TestCase
         $this->get('/history/' . $entry->id . '/attachment')->assertRedirect();
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('retired-module')]
     public function test_an_old_public_report_is_moved_to_private_storage_when_opened(): void
     {
         Storage::fake('local');

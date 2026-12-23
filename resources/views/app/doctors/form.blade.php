@@ -55,15 +55,17 @@
                                            value="{{ old('name', $doctor->name) }}">
                                 </div>
                                 <div class="form-group">
-                                    <label>Department</label>
-                                    <input type="text" name="department" class="form-control" list="departmentlist"
-                                           value="{{ old('department', $doctor->department) }}">
-                                    <datalist id="departmentlist">
+                                    <label for="doctor-department">Specialty</label>
+                                    @php($currentSpecialty = old('department', $doctor->department))
+                                    <select id="doctor-department" name="department" class="form-control">
+                                        <option value="">Unassigned</option>
+                                        @if ($currentSpecialty && !in_array($currentSpecialty, $departments, true))
+                                            <option value="{{ $currentSpecialty }}" selected>{{ $currentSpecialty }}</option>
+                                        @endif
                                         @foreach ($departments as $department)
-                                            <option value="{{ $department }}"></option>
+                                            <option value="{{ $department }}" @selected($currentSpecialty === $department)>{{ $department }}</option>
                                         @endforeach
-                                    </datalist>
-                                    <span class="help-block">Pick an existing one where you can, so the list stays tidy.</span>
+                                    </select>
                                 </div>
                                 <div class="form-group">
                                     <label>Phone</label>

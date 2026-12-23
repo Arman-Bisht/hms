@@ -15,12 +15,22 @@
             <div class="box-inner">
                 <div class="box-header well">
                     <h2><i class="glyphicon glyphicon-book"></i> Day book</h2>
-                    <div class="box-icon">
+                    <div class="box-icon noprint">
+                        <button type="button" class="btn btn-default btn-sm" onclick="window.print()">Print Report</button>
                         <a href="{{ url('/day-book?' . http_build_query(array_merge(request()->query(), ['export' => 'csv']))) }}" class="btn btn-default btn-sm">Export CSV</a>
                     </div>
                 </div>
                 <div class="box-content">
-                    <form method="get" class="row">
+                    <div class="print-only">
+                        <strong>{{ hospital_info()['name'] }}</strong>
+                        <p>{{ $filters['from'] }} to {{ $filters['to'] }} · {{ $filters['kind'] ? ucfirst($filters['kind']) : 'All patient groups' }}
+                        @if ($filters['userId'])
+                            @php($cashier = $users->firstWhere('id', $filters['userId']))
+                            · Cashier {{ $cashier ? trim($cashier->firstname . ' ' . $cashier->lastname) : $filters['userId'] }}
+                        @endif
+                        </p>
+                    </div>
+                    <form method="get" class="noprint row">
                         <div class="col-md-2 form-group"><label>From</label><input type="date" name="from" class="form-control" value="{{ $filters['from'] }}"></div>
                         <div class="col-md-2 form-group"><label>To</label><input type="date" name="to" class="form-control" value="{{ $filters['to'] }}"></div>
                         <div class="col-md-3 form-group"><label>User</label><select name="user" class="form-control"><option value="">All</option>@foreach ($users as $u)<option value="{{ $u->id }}" {{ $filters['userId'] === (string) $u->id ? 'selected' : '' }}>{{ trim($u->firstname . ' ' . $u->lastname) ?: $u->login }}</option>@endforeach</select></div>

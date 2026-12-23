@@ -166,7 +166,7 @@
                         </div>
                         <p class="help-block">
                             This is the list price. What each patient type pays, outpatient and inpatient, is set under
-                            <a href="{{ url('/pricing') }}">Pricing</a>. Doctor shares are set under <a href="{{ url('/doctor-share/policies') }}">Doctor share</a>.
+                            <a href="{{ url('/pricing') }}">Pricing</a>.
                         </p>
                     </form>
 

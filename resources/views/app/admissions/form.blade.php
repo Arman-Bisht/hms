@@ -57,6 +57,16 @@
                         </div>
 
                         <div class="form-group">
+                            <label for="admission-specialty">Specialty <span class="text-danger">*</span></label>
+                            <select id="admission-specialty" name="specialty" class="form-control" required>
+                                <option value="">Choose a specialty</option>
+                                @foreach (\App\Models\AllotedBed::SPECIALTIES as $key => $label)
+                                    <option value="{{ $key }}" @selected(old('specialty', $selectedSpecialty) === $key)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="form-group">
                             <label>Bed <span class="text-danger">*</span></label>
                             <select name="bed_id" class="form-control" required>
                                 <option value="">Choose a free bed</option>

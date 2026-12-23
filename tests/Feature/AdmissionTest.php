@@ -66,7 +66,7 @@ class AdmissionTest extends TestCase
 
     public function test_admitting_marks_the_bed_occupied(): void
     {
-        $this->post('/admissions', ['patient' => $this->alice->id, 'bed_id' => $this->bedA->id])
+        $this->post('/admissions', ['specialty' => 'medical', 'patient' => $this->alice->id, 'bed_id' => $this->bedA->id])
             ->assertSessionHasNoErrors();
 
         $admission = AllotedBed::first();
@@ -77,9 +77,9 @@ class AdmissionTest extends TestCase
 
     public function test_a_bed_cannot_hold_two_patients(): void
     {
-        $this->post('/admissions', ['patient' => $this->alice->id, 'bed_id' => $this->bedA->id]);
+        $this->post('/admissions', ['specialty' => 'medical', 'patient' => $this->alice->id, 'bed_id' => $this->bedA->id]);
 
-        $this->post('/admissions', ['patient' => $this->bob->id, 'bed_id' => $this->bedA->id])
+        $this->post('/admissions', ['specialty' => 'medical', 'patient' => $this->bob->id, 'bed_id' => $this->bedA->id])
             ->assertSessionHasErrors('bed_id');
 
         $this->assertSame(1, AllotedBed::count());
@@ -87,9 +87,9 @@ class AdmissionTest extends TestCase
 
     public function test_a_patient_cannot_occupy_two_beds(): void
     {
-        $this->post('/admissions', ['patient' => $this->alice->id, 'bed_id' => $this->bedA->id]);
+        $this->post('/admissions', ['specialty' => 'medical', 'patient' => $this->alice->id, 'bed_id' => $this->bedA->id]);
 
-        $this->post('/admissions', ['patient' => $this->alice->id, 'bed_id' => $this->bedB->id])
+        $this->post('/admissions', ['specialty' => 'medical', 'patient' => $this->alice->id, 'bed_id' => $this->bedB->id])
             ->assertSessionHasErrors('patient');
 
         $this->assertSame(1, AllotedBed::count());
@@ -97,7 +97,7 @@ class AdmissionTest extends TestCase
 
     public function test_discharge_frees_the_bed_for_the_next_patient(): void
     {
-        $this->post('/admissions', ['patient' => $this->alice->id, 'bed_id' => $this->bedA->id]);
+        $this->post('/admissions', ['specialty' => 'medical', 'patient' => $this->alice->id, 'bed_id' => $this->bedA->id]);
         $admission = AllotedBed::first();
 
         $this->post('/admissions/' . $admission->id . '/discharge')->assertSessionHasNoErrors();
@@ -105,7 +105,7 @@ class AdmissionTest extends TestCase
         $this->assertNotNull($admission->fresh()->d_time);
         $this->assertSame('free', $this->bedA->fresh()->status);
 
-        $this->post('/admissions', ['patient' => $this->bob->id, 'bed_id' => $this->bedA->id])
+        $this->post('/admissions', ['specialty' => 'medical', 'patient' => $this->bob->id, 'bed_id' => $this->bedA->id])
             ->assertSessionHasNoErrors();
 
         $this->assertSame(2, AllotedBed::count());
@@ -113,10 +113,10 @@ class AdmissionTest extends TestCase
 
     public function test_a_discharged_patient_can_be_readmitted(): void
     {
-        $this->post('/admissions', ['patient' => $this->alice->id, 'bed_id' => $this->bedA->id]);
+        $this->post('/admissions', ['specialty' => 'medical', 'patient' => $this->alice->id, 'bed_id' => $this->bedA->id]);
         $this->post('/admissions/' . AllotedBed::first()->id . '/discharge');
 
-        $this->post('/admissions', ['patient' => $this->alice->id, 'bed_id' => $this->bedB->id])
+        $this->post('/admissions', ['specialty' => 'medical', 'patient' => $this->alice->id, 'bed_id' => $this->bedB->id])
             ->assertSessionHasNoErrors();
 
         $this->assertSame(2, AllotedBed::count());
@@ -124,7 +124,7 @@ class AdmissionTest extends TestCase
 
     public function test_discharging_twice_is_refused(): void
     {
-        $this->post('/admissions', ['patient' => $this->alice->id, 'bed_id' => $this->bedA->id]);
+        $this->post('/admissions', ['specialty' => 'medical', 'patient' => $this->alice->id, 'bed_id' => $this->bedA->id]);
         $admission = AllotedBed::first();
         $this->post('/admissions/' . $admission->id . '/discharge');
         $first = $admission->fresh()->d_time;
@@ -137,6 +137,7 @@ class AdmissionTest extends TestCase
     public function test_discharge_cannot_predate_admission(): void
     {
         $this->post('/admissions', [
+            'specialty' => 'medical',
             'patient' => $this->alice->id,
             'bed_id' => $this->bedA->id,
             'a_time' => '2026-10-05 09:00:00',
@@ -151,7 +152,7 @@ class AdmissionTest extends TestCase
 
     public function test_an_occupied_bed_cannot_be_deleted(): void
     {
-        $this->post('/admissions', ['patient' => $this->alice->id, 'bed_id' => $this->bedA->id]);
+        $this->post('/admissions', ['specialty' => 'medical', 'patient' => $this->alice->id, 'bed_id' => $this->bedA->id]);
 
         $this->delete('/beds/' . $this->bedA->id);
 
@@ -174,8 +175,40 @@ class AdmissionTest extends TestCase
     {
         $this->get('/beds')->assertSee('2 free of 2');
 
-        $this->post('/admissions', ['patient' => $this->alice->id, 'bed_id' => $this->bedA->id]);
+        $this->post('/admissions', ['specialty' => 'medical', 'patient' => $this->alice->id, 'bed_id' => $this->bedA->id]);
 
         $this->get('/beds')->assertSee('1 free of 2')->assertSee('Alice Rahman');
+    }
+
+    public function test_specialty_filters_discharge_report_and_summary(): void
+    {
+        $this->post('/admissions', [
+            'patient' => $this->alice->id, 'bed_id' => $this->bedA->id, 'specialty' => 'urology',
+            'a_time' => '2026-10-05 09:00:00',
+        ])->assertSessionHasNoErrors();
+        $this->post('/admissions', [
+            'patient' => $this->bob->id, 'bed_id' => $this->bedB->id, 'specialty' => 'surgical',
+        ])->assertSessionHasNoErrors();
+
+        $this->get('/admissions?specialty=urology')->assertOk()
+            ->assertSee('Alice Rahman')->assertDontSee('Bob Nawaz');
+        $stay = AllotedBed::where('patient', $this->alice->id)->firstOrFail();
+        $this->post('/admissions/' . $stay->id . '/discharge', ['d_time' => '2026-10-07 09:00:00'])
+            ->assertRedirect('/admissions/' . $stay->id);
+
+        $this->get('/admissions/' . $stay->id)->assertOk()
+            ->assertSee('Print Discharge Summary')->assertSee('Urology')->assertSee('2026-10-07 09:00:00');
+        $this->get('/reports/admissions?show=discharged&specialty=urology&from=2026-10-07&to=2026-10-07')
+            ->assertOk()->assertSee('Print Report')->assertSee('Alice Rahman')->assertDontSee('Bob Nawaz');
+        $this->get('/reports/admissions?show=discharged&to=2026-10-06')
+            ->assertOk()->assertDontSee('Alice Rahman');
+    }
+
+    public function test_an_admission_rejects_a_specialty_outside_the_five_supported_options(): void
+    {
+        $this->post('/admissions', [
+            'patient' => $this->alice->id, 'bed_id' => $this->bedA->id, 'specialty' => 'paediatrics',
+        ])->assertSessionHasErrors('specialty');
+        $this->assertDatabaseCount('alloted_bed', 0);
     }
 }

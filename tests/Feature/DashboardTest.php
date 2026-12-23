@@ -2,8 +2,7 @@
 /**
  * ICTHospital - dashboard feature tests.
  *
- * appointment.patient and appointment.doctor hold row ids. The recent appointments
- * box used to print those ids, so a front desk saw "5" and "2" instead of names.
+ * Dashboards expose workflow links according to each account's role and grants.
  *
  * Copyright (c) ICT Innovations <https://www.ictinnovations.com>
  * Part of ICTHospital <https://www.icthospital.com>
@@ -12,9 +11,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\User;
+use Database\Seeders\IndianHospitalDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Carbon\Carbon;
 use Tests\TestCase;
@@ -29,55 +28,52 @@ class DashboardTest extends TestCase
 
     use RefreshDatabase;
 
-    public function test_recent_appointments_show_names_not_ids(): void
+    public function test_retired_modules_are_outside_the_client_workflow(): void
     {
-        Carbon::setTestNow(Carbon::parse('2026-10-01 08:00:00')); // bookings in the past are refused
         $this->actingAs(User::create([
             'firstname' => 'Test', 'lastname' => 'Desk', 'login' => 'desk',
             'email' => 'desk@example.test', 'desc' => '', 'group' => 'Admin',
             'password' => bcrypt('secret'),
         ]));
 
-        $patient = Patient::create([
-            'name' => 'Hina Malik', 'patient_id' => '000001', 'img_url' => '', 'email' => '',
-            'doctor' => '', 'address' => '', 'phone' => '', 'sex' => '', 'age' => '',
-            'bloodgroup' => '', 'ion_user_id' => '', 'how_added' => 'test',
-        ]);
-        $doctor = Doctor::create([
-            'name' => 'Dr Rehan Ali', 'img_url' => '', 'email' => '', 'address' => '',
-            'phone' => '', 'department' => '', 'profile' => '', 'x' => '', 'y' => '',
-            'ion_user_id' => '',
-        ]);
-
-        $this->post('/appointments', [
-            'patient' => $patient->id, 'doctor' => $doctor->id, 'date' => '2026-10-01',
-            'start' => '09:00', 'minutes' => 15, 'status' => 'scheduled',
-        ])->assertSessionHasNoErrors();
-        $this->flushSession();
-
-        $this->get('/dashboard')
-            ->assertOk()
-            ->assertSee('Hina Malik')
-            ->assertSee('Dr Rehan Ali')
-            ->assertSee('/patients/' . $patient->id, false);
+        $this->get('/dashboard')->assertOk()->assertSee('Register Patient')->assertSee('Open Billing')
+            ->assertDontSee('Appointments')->assertDontSee('Pharmacy');
+        foreach (['appointments', 'opd/queue', 'consultations', 'lab', 'radiology', 'medicines',
+            'pharmacy', 'prescriptions', 'staff/nurse', 'reports/lab', 'reports/drug-usage', 'accounting'] as $path) {
+            $this->get('/' . $path)->assertNotFound();
+        }
     }
 
-    public function test_finance_includes_accounting_income_and_expenses(): void
+    public function test_demo_accounts_sign_in_to_distinct_dashboards_with_enforced_permissions(): void
     {
-        $this->actingAs(User::create([
-            'firstname' => 'Test', 'lastname' => 'Accounts', 'login' => 'accounts',
-            'email' => 'accounts@example.test', 'desc' => '', 'group' => 'Admin',
-            'password' => bcrypt('secret'),
-        ]));
-        \Illuminate\Support\Facades\DB::table('accounting')->insert([
-            ['name' => 'Donations', 'type' => 'Income', 'amount' => 10000, 'date' => '2026-10-01', 'description' => ''],
-            ['name' => 'Utilities', 'type' => 'Expence', 'amount' => 2500, 'date' => '2026-10-01', 'description' => ''],
-        ]);
+        config(['app.otp' => 'No']);
+        $this->seed(IndianHospitalDemoSeeder::class);
+        $credentials = collect(IndianHospitalDemoSeeder::DEMO_ACCOUNTS)->keyBy('login');
 
-        $response = $this->get('/dashboard')->assertOk();
-        $this->assertEquals(10000.0, $response->viewData('income'));
-        $this->assertEquals(2500.0, $response->viewData('expenses'));
-        $this->assertEquals(7500.0, $response->viewData('balance'));
+        $this->post('/users/login', $credentials['admin'])->assertRedirect('/dashboard');
+        $this->get('/dashboard')->assertOk()->assertSee('Admin Dashboard')
+            ->assertSee('Manage Permissions')->assertSee('Billing Day Book')->assertSee('Admit Patient');
+        $this->get('/permission')->assertOk();
+        $this->get('/users/logout')->assertRedirect('/');
+
+        $this->post('/users/login', $credentials['doctor'])->assertRedirect('/dashboard');
+        $this->get('/dashboard')->assertOk()->assertSee('Doctor Dashboard')->assertSee('Specialty Admissions')
+            ->assertDontSee('New Invoice')->assertDontSee('Manage Permissions');
+        $this->get('/admissions?specialty=urology')->assertOk();
+        $this->get('/invoices')->assertRedirect('/no-permission');
+        $this->post('/invoices')->assertRedirect('/no-permission');
+        $this->get('/permission')->assertRedirect('page-not-found');
+        $this->get('/users/logout')->assertRedirect('/');
+
+        $this->post('/users/login', $credentials['billing'])->assertRedirect('/dashboard');
+        $this->get('/dashboard')->assertOk()->assertSee('Billing Dashboard')->assertSee('New Invoice')
+            ->assertSee('Final Settlement')->assertSee('Billing Day Book')
+            ->assertDontSee('Admit Patient')->assertDontSee('Manage Permissions');
+        $this->get('/invoices/create')->assertOk();
+        $this->get('/day-book')->assertOk();
+        $this->get('/admissions/create')->assertRedirect('/no-permission');
+        $this->post('/admissions')->assertRedirect('/no-permission');
+        $this->get('/permission')->assertRedirect('page-not-found');
     }
 
     public function test_bed_occupancy_ignores_discharged_stays(): void
@@ -99,13 +95,13 @@ class DashboardTest extends TestCase
         ]));
 
         // Two stays, one already discharged: one bed of four is occupied, not two.
-        $this->post('/admissions', ['patient' => $patients[0]->id, 'bed_id' => $beds[0]->id])->assertSessionHasNoErrors();
-        $this->post('/admissions', ['patient' => $patients[1]->id, 'bed_id' => $beds[1]->id])->assertSessionHasNoErrors();
+        $this->post('/admissions', ['specialty' => 'medical', 'patient' => $patients[0]->id, 'bed_id' => $beds[0]->id])->assertSessionHasNoErrors();
+        $this->post('/admissions', ['specialty' => 'medical', 'patient' => $patients[1]->id, 'bed_id' => $beds[1]->id])->assertSessionHasNoErrors();
         $stay = \App\Models\AllotedBed::where('patient', $patients[1]->id)->first();
         $this->post('/admissions/' . $stay->id . '/discharge', ['d_time' => now()->addMinute()->format('Y-m-d H:i')]);
 
         $response = $this->get('/dashboard')->assertOk();
-        $this->assertSame(1, $response->viewData('occupiedBeds'));
+        $this->assertSame(1, $response->viewData('admittedCount'));
         $this->assertSame(3, $response->viewData('freeBeds'));
     }
 }

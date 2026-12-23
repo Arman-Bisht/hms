@@ -23,7 +23,7 @@ namespace App\Http\Controllers;
 
 use App\Support\StaffLogin;
 use App\Models\Appointment;
-use App\Models\Department;
+use App\Models\AllotedBed;
 use App\Models\Doctor;
 use App\Models\Patient;
 use Illuminate\Http\Request;
@@ -53,23 +53,14 @@ class DoctorController extends BaseController
             ->paginate(25)
             ->withQueryString();
 
-        // Upcoming load per doctor, so the list answers the question the person
-        // looking at it actually has: who is free this week.
-        $upcoming = Appointment::query()
-            ->whereDate('date', '>=', now()->toDateString())
-            ->whereNotIn('status', ['cancelled', 'no show'])
-            ->selectRaw('doctor, count(*) as n')
-            ->groupBy('doctor')
-            ->pluck('n', 'doctor');
-
-        return view('app.doctors.index', compact('doctors', 'term', 'upcoming'));
+        return view('app.doctors.index', compact('doctors', 'term'));
     }
 
     public function create()
     {
         return view('app.doctors.form', [
             'doctor' => new Doctor(),
-            'departments' => $this->departments(),
+            'departments' => AllotedBed::SPECIALTIES,
         ]);
     }
 
@@ -88,26 +79,14 @@ class DoctorController extends BaseController
 
     public function show($id)
     {
-        $doctor = Doctor::findOrFail($id);
-
-        $appointments = Appointment::where('doctor', $doctor->id)
-            ->orderByDesc('date')
-            ->orderByDesc('s_time')
-            ->limit(20)
-            ->get();
-
-        $patients = Patient::whereIn('id', $appointments->pluck('patient')->filter()->unique())
-            ->get(['id', 'name', 'patient_id'])
-            ->keyBy('id');
-
-        return view('app.doctors.show', compact('doctor', 'appointments', 'patients'));
+        return view('app.doctors.show', ['doctor' => Doctor::findOrFail($id)]);
     }
 
     public function edit($id)
     {
         return view('app.doctors.form', [
             'doctor' => Doctor::findOrFail($id),
-            'departments' => $this->departments(),
+            'departments' => AllotedBed::SPECIALTIES,
         ]);
     }
 
@@ -201,27 +180,6 @@ class DoctorController extends BaseController
         $data['y'] = '';
 
         return $data;
-    }
-
-    /**
-     * Departments for the form's suggestion list.
-     *
-     * The department table is the real list, but on an install that predates that
-     * screen every department lives only as text on a doctor record, so both are
-     * merged. Dropping the second half would make names vanish from the box while
-     * still being stored against doctors.
-     */
-    private function departments()
-    {
-        $listed = Department::orderBy('name')->pluck('name');
-
-        $inUse = Doctor::query()
-            ->whereNotNull('department')
-            ->where('department', '<>', '')
-            ->distinct()
-            ->pluck('department');
-
-        return $listed->merge($inUse)->unique()->sort()->values();
     }
 
     /** Stores an uploaded photo and returns its public path, or null if none was sent. */

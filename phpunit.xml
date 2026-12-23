@@ -10,8 +10,21 @@
         </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
+            <!-- Feature suites for the retired modules are kept as historical coverage. -->
+            <exclude>tests/Feature/AppointmentTest.php</exclude>
+            <exclude>tests/Feature/ConsultationTest.php</exclude>
+            <exclude>tests/Feature/LabRequestTest.php</exclude>
+            <exclude>tests/Feature/MedicalHistoryTest.php</exclude>
+            <exclude>tests/Feature/OpdQueueTest.php</exclude>
+            <exclude>tests/Feature/PharmacyTest.php</exclude>
+            <exclude>tests/Feature/PrescriptionTest.php</exclude>
+            <exclude>tests/Feature/RadiologyTest.php</exclude>
+            <exclude>tests/Feature/StaffTest.php</exclude>
         </testsuite>
     </testsuites>
+    <groups>
+        <exclude><group>retired-module</group></exclude>
+    </groups>
     <source>
         <include>
             <directory>app</directory>

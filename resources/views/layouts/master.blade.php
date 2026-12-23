@@ -33,6 +33,21 @@ $permision[] = $permission->permission_name;
     -->
     @php($hosp = hospital_info())
     <meta charset="utf-8">
+    <style>
+        @media screen {
+            html { background: #f4f7fa; }
+        }
+
+        @media screen and (prefers-reduced-motion: no-preference) {
+            @@view-transition { navigation: auto; }
+
+            ::view-transition-group(root),
+            ::view-transition-old(root),
+            ::view-transition-new(root) {
+                animation-duration: 120ms;
+            }
+        }
+    </style>
     <title>{{ $hosp['name'] }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}" />
@@ -62,7 +77,6 @@ window.addEventListener('keydown',function(e){if(e.keyIdentifier=='U+000A'||e.ke
     <link href="{{ URL::asset('/assets/vendor/bootstrap-4.1/bootstrap.css')}}" rel="stylesheet" media="all">
 
     <!-- Vendor CSS-->
-    <link href="{{ URL::asset('/assets/vendor/animsition/animsition.min.css')}}" rel="stylesheet" media="all">
     <link href="{{ URL::asset('/assets/vendor/bootstrap-progressbar/bootstrap-progressbar-3.3.4.min.css')}}" rel="stylesheet" media="all">
     <link href="{{ URL::asset('/assets/vendor/wow/animate.css')}}" rel="stylesheet" media="all">
     <link href="{{ URL::asset('/assets/vendor/css-hamburgers/hamburgers.min.css')}}" rel="stylesheet" media="all">
@@ -378,30 +392,29 @@ table i {
     .print-only { display: none; }
     @media print {
       .menu-sidebar2, .header-desktop2, .copyright, .box-icon, .btn, .noprint, .no-print, .alert { display: none !important; }
-      .main-content { padding-left: 0 !important; padding-top: 0 !important; margin: 0 !important; }
-      .page-wrapper, .page-container2, .section__content, .container-fluid { padding: 0 !important; margin: 0 !important; background: #fff !important; }
+      .main-content { padding: 0 !important; margin: 0 !important; min-height: 0 !important; }
+      .page-wrapper, .page-container2, .section__content, .container-fluid { padding: 0 !important; margin: 0 !important; min-height: 0 !important; background: #fff !important; }
       .box-inner { border: 0 !important; box-shadow: none !important; }
       .box-header { border-bottom: 2px solid #333 !important; padding: 6px 0 !important; }
       .box-content { padding: 10px 0 !important; }
       .print-only { display: block !important; }
       body { background: #fff !important; color: #000 !important; font-size: 12px !important; }
+      .table-responsive { overflow: visible !important; }
+      thead { display: table-header-group; }
+      tr { break-inside: avoid; }
       a[href]:after { content: none !important; }
     }
   </style>
 </head>
 
-<body @if(Request::is('student/create-file')) @else class="animsition" @endif>
+<body>
 <!-- topbar starts -->
 
 <div class="page-wrapper">
       <aside class="menu-sidebar2 d-none d-lg-block">
         <!-- END HEADER MOBILE-->
         {{-- @yield('sidebarmenu') --}}
-        @include('layouts.sidebarmenu') 
-
-        </ul>
-        </nav>
-        </div>
+        @include('layouts.sidebarmenu')
         <!-- MENU SIDEBAR-->
         </aside>
         <!-- PAGE CONTAINER-->
@@ -419,6 +432,7 @@ table i {
                                     <span style="font-weight:700;font-size:15px;color:#0B2B4A;">{{ $hosp['short_name'] }}</span>
                                 </a>
                             </div>
+                            @if (\App\Support\Permissions::allows('patient_view') || \App\Support\Permissions::allows('doctor_view'))
                             <div class="header-button-item js-item-menu">
                                     <i class="zmdi zmdi-search"></i>
                                     <div class="search-dropdown js-dropdown btn-group">
@@ -437,103 +451,10 @@ table i {
                                         </form>
                                     </div>
                                 </div>
+                            @endif
                                 @include('app.partials._branch_switch')
 
 
-                          <!-- Addmission dropdown starts -->
-
-                          {{--<div class="btn-group pull-right">
-                            <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
-                              <i class="glyphicon glyphicon-print"></i><span class=""> Reports</span>
-                              <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu">
-                              <li><a href="{{url('/gradesheet')}}">Marksheet</a></li>
-                              <!-- <li><a href="{{url('/attendance/report')}}">Attendance</a></li>-->
-                              <li><a href="{{url('/attendance/student_report')}}">Student Wise Attendance</a></li>
-                              <li><a href="{{url('/tabulation')}}">Tabulationsheet</a></li>
-                              <li><a href="{{url('/smslog')}}">Voice Log / SMS Log</a></li>
-                              <!-- <li><a href="/accounting/report">Account By Type</a></li>
-                              <li><a href="/accounting/reportsum">Account Balance</a></li>
-                              <li><a href="/barcode">Barcode Generate</a></li>-->
-                              <li class="divider"></li>
-                              <!--<li><a href="{{url('/fees/report')}}"> Fee Collection Report</a></li>
-                              -->
-                              <li><a href="{{url('/fees/classreport')}}"> Fee Class Report</a></li>
-                            </ul>
-                          </div>
-                          <!-- fees dropdown starts-->
-                          <div class="btn-group pull-right">
-                            <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
-                              <i class="glyphicon glyphicon-list-alt"></i>
-                                  <div class="noti__item js-item-menu">
-                                    {{--<i class="zmdi zmdi-notifications"></i>
-                                    --}}
-                                    <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
-                                      <i class="glyphicon glyphicon-print"></i><span class=""> Reports</span>
-                                    </button>
-                                    <div class="notifi-dropdown js-dropdown">
-                                        <a href="{{url('/smslog')}}">
-                                          <div class="notifi__item">
-                                           Voice Log / SMS Log
-                                          </div>
-                                        </a>
-                                         <div class="divider"></div>
-                                        <div class="divider"></div>
-                                        <a href="{{url('/accounting/report')}}">
-                                          <div class="notifi__item">
-                                            Accounting Report
-                                          </div>
-                                        </a>
-                                        <div class="divider"></div>
-                                        <a href="{{url('/accounting/reportsum')}}">
-                                          <div class="notifi__item">
-                                            Over All Accounting Report
-                                          </div>
-                                        </a>
-                                    </div>
-                                </div>
-                              </div>
-                            <div class="header-button2">
-                                
-                                {{--<div class="header-button-item has-noti js-item-menu">
-                                    <i class="zmdi zmdi-notifications"></i>
-                                    <div class="notifi-dropdown js-dropdown">
-                                        <div class="notifi__title">
-                                            <p>You have 3 Notifications</p>
-                                        </div>
-                                        <div class="notifi__item">
-                                            <div class="bg-c1 img-cir img-40">
-                                                <i class="zmdi zmdi-email-open"></i>
-                                            </div>
-                                            <div class="content">
-                                                <p>You got a email notification</p>
-                                                <span class="date">April 12, 2018 06:50</span>
-                                            </div>
-                                        </div>
-                                        <div class="notifi__item">
-                                            <div class="bg-c2 img-cir img-40">
-                                                <i class="zmdi zmdi-account-box"></i>
-                                            </div>
-                                            <div class="content">
-                                                <p>Your account has been blocked</p>
-                                                <span class="date">April 12, 2018 06:50</span>
-                                            </div>
-                                        </div>
-                                        <div class="notifi__item">
-                                            <div class="bg-c3 img-cir img-40">
-                                                <i class="zmdi zmdi-file-text"></i>
-                                            </div>
-                                            <div class="content">
-                                                <p>You got a new file</p>
-                                                <span class="date">April 12, 2018 06:50</span>
-                                            </div>
-                                        </div>
-                                        <div class="notifi__footer">
-                                            <a  class="js-arrow" href="#">All notifications</a>
-                                        </div>
-                                    </div>
-                                </div>--}}
                                 <div class="header-button-item mr-0 js-sidebar-btn">
                                     <i class="zmdi zmdi-menu"></i>
                                 </div>
@@ -549,36 +470,6 @@ table i {
                                             </a>
                                         </div>
                                         
-                                        <?php /* <div class="account-dropdown__item ScrollStyle" style="overflow-y: auto;">
-                                                
-                                                 @if (Session::get('userRole')=="Admin")
-                                                    <li class="has-sub" style="list-style-type: none;">
-                                                      <a  class="js-arrow {{ Request::is('academicYear', 'gpa', 'users', 'holidays', 'class-off', 'institute', 'ictcore?type=sms', 'ictcore?type=voice','notification_type','ictcore/attendance','permission') ? 'open' : '' }}" href="#">
-                                                        <i class="glyphicon glyphicon-cog"></i>
-                                                         Settings
-                                                        {{--<span class="arrow {{ Request::is('academicYear', 'gpa', 'users', 'holidays', 'class-off', 'institute', 'ictcore?type=sms', 'ictcore?type=voice','notification_type','ictcore/attendance','permission') ? 'up' : '' }}">
-                                                          <i class="fas fa-angle-down"></i> 
-                                                        </span> --}}                           
-                                                      </a>
-                                                      <ul class="list-unstyled navbar__sub-list js-sub-list" style="display:{{ Request::is('academicYear', 'gpa', 'users', 'holidays', 'class-off', 'institute', 'ictcore?type=sms', 'ictcore?type=voice','notification_type','ictcore/attendance','permission') ? 'block' : 'none' }} ;">
-                                                        <li class="{{ Request::is('academicYear') ? 'active' : '' }}"><a href="{{url('/academicYear')}}">Academic Year</a></li>
-                                                        <li class="{{ Request::is('gpa') ? 'active' : '' }}"><a href="{{url('/gpa')}}">GPA Rules</a></li>
-                                                        <li class="{{ Request::is('users') ? 'active' : '' }}"><a href="{{url('/users')}}">Users</a></li>
-                                                        <li class="{{ Request::is('holidays') ? 'active' : '' }}"><a href="{{url('/holidays')}}">Holidays</a></li>
-                                                        <li class="{{ Request::is('class-off') ? 'active' : '' }}"><a href="{{url('/class-off')}}">Class Off Days</a></li>
-                                                        <li class="{{ Request::is('institute') ? 'active' : '' }}"><a href="{{url('/institute')}}">Institute</a></li>
-                                                        <li class="{{ Request::is('ictcore?type=sms') ? 'active' : '' }}"><a href="{{url('/ictcore?type=sms')}}">Sms Integration</a></li>
-                                                        <li class="{{ Request::is('ictcore?type=voice') ? 'active' : '' }}"><a href="{{url('/ictcore?type=voice')}}">Voice Integration</a></li>
-                                                        <li class="{{ Request::is('notification_type') ? 'active' : '' }}"><a href="{{url('/notification_type')}}">Notification Types</a></li>
-                                                        <li class="{{ Request::is('ictcore/attendance') ? 'active' : '' }}"><a href="{{url('/ictcore/attendance')}}">Notifications</a></li>
-                                                        <li class="{{ Request::is('permission') ? 'active' : '' }}"><a href="{{url('/permission')}}">Permission</a></li>
-                                                          @if(accounting_check()!='' && accounting_check()=='yes' )
-                                                            <li class="{{ Request::is('accounting') ? 'active' : '' }}"><a href="{{url('/accounting')}}">Accounting Api</a></li>
-                                                          @endif 
-                                                      </ul>
-                                                    </li>
-                                                    @endif
-                                                </div> */ ?>
                                                 <div class="account-dropdown__item">
                                             <a  class="" href="{{url('/users/logout')}}">
                                               <i class="fas fa-power-off"></i>Logout
@@ -620,35 +511,6 @@ table i {
               
                 @include('layouts.sidebarmenu') 
 
-               {{-- <li class="has-sub">
-                      <a  class="js-arrow {{ Request::is('academicYear', 'gpa', 'users', 'holidays', 'class-off', 'institute', 'ictcore?type=sms', 'ictcore?type=voice','notification_type','ictcore/attendance','permission','accounting') ? 'open' : '' }}" href="#">
-                        <i class="glyphicon glyphicon-cog"></i>
-                         Settings 
-                        <span class="arrow {{ Request::is('academicYear', 'gpa', 'users', 'holidays', 'class-off', 'institute', 'ictcore?type=sms', 'ictcore?type=voice','notification_type','ictcore/attendance','permission','accounting') ? 'up' : '' }}">
-                          <i class="fas fa-angle-down"></i> 
-                        </span>                            
-                      </a>
-                      <ul class="list-unstyled navbar__sub-list js-sub-list" style="display:{{ Request::is('academicYear', 'gpa', 'users', 'holidays', 'class-off', 'institute', 'ictcore?type=sms', 'ictcore?type=voice','notification_type','ictcore/attendance','permission','accounting') ? 'block' : 'none' }} ;">
-                        <li class="{{ Request::is('academicYear') ? 'active' : '' }}"><a href="{{url('/academicYear')}}">Academic Year</a></li>
-                        <li class="{{ Request::is('gpa') ? 'active' : '' }}"><a href="{{url('/gpa')}}">GPA Rules</a></li>
-                        <li class="{{ Request::is('users') ? 'active' : '' }}"><a href="{{url('/users')}}">Users</a></li>
-                        <li class="{{ Request::is('holidays') ? 'active' : '' }}"><a href="{{url('/holidays')}}">Holidays</a></li>
-                        <li class="{{ Request::is('class-off') ? 'active' : '' }}"><a href="{{url('/class-off')}}">Class Off Days</a></li>
-                        <li class="{{ Request::is('institute') ? 'active' : '' }}"><a href="{{url('/institute')}}">Institute</a></li>
-                        <li class="{{ Request::is('ictcore?type=sms') ? 'active' : '' }}"><a href="{{url('/ictcore?type=sms')}}">Sms Integration</a></li>
-                        <li class="{{ Request::is('ictcore?type=voice') ? 'active' : '' }}"><a href="{{url('/ictcore?type=voice')}}">Voice Integration</a></li>
-                        <li class="{{ Request::is('notification_type') ? 'active' : '' }}"><a href="{{url('/notification_type')}}">Notification Types</a></li>
-                        <li class="{{ Request::is('ictcore/attendance') ? 'active' : '' }}"><a href="{{url('/ictcore/attendance')}}">Notifications</a></li>
-                        <li class="{{ Request::is('permission') ? 'active' : '' }}"><a href="{{url('/permission')}}">Permission</a></li>
-                        @if(accounting_check()!='' && accounting_check()=='yes' )
-                        <li class="{{ Request::is('accounting') ? 'active' : '' }}"><a href="{{url('/accounting')}}">Accounting Api</a></li>
-                        @endif 
-                      </ul>
-                    </li>--}}
-
-                </ul>
-                </nav>
-                </div>
             </aside>
             <!-- END Mobile menu-->
             <!-- END HEADER DESKTOP-->
@@ -693,7 +555,7 @@ table i {
                           @yield('content')
 
                           <!-- content ends -->
-                          <div class="row">
+                          <div class="row noprint">
                             <div class="col-md-12">
                                 <div class="copyright">
                                    <p class="col-md-9 col-sm-9 col-xs-12 copyright"> <a href="{{ url('/dashboard') }}">{{ $hosp['name'] }}</a> &copy;<?php echo date("Y");?></p>
@@ -735,7 +597,6 @@ table i {
     <script src="{{ URL::asset('/assets/vendor/slick/slick.min.js')}}">
     </script>
     <script src="{{ URL::asset('/assets/vendor/wow/wow.min.js')}}"></script>
-    <script src="{{ URL::asset('/assets/vendor/animsition/animsition.min.js')}}"></script>
     <script src="{{ URL::asset('/assets/vendor/bootstrap-progressbar/bootstrap-progressbar.min.js')}}">
     </script>
     <script src="{{ URL::asset('/assets/vendor/counter-up/jquery.waypoints.min.js')}}"></script>
@@ -752,7 +613,7 @@ table i {
     <!-- data table plugin -->
     <script src="{{ URL::asset('/js/jquery.iphone.toggle.js') }}"></script>
     <!-- Main JS-->
-    <script src="{{ URL::asset('/assets/js/main.js')}}"></script>
+    <script src="{{ URL::asset('/assets/js/main.js')}}?v=2"></script>
 
 
 

@@ -1,5 +1,7 @@
 # ICTHospital User Guide
 
+For this client edition, follow the [client demo walkthrough](../DEMO_WALKTHROUGH.md). The guide below describes the original ICTHospital release.
+
 This walks you through the system the way you'd actually use it: register a patient,
 book them in, admit them, prescribe, order bloods, dispense, bill, and read the reports
 at the end of the week. Every screen shown here is a real screenshot of a working

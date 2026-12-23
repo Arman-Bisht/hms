@@ -21,13 +21,14 @@
                     <h2><i class="glyphicon glyphicon-th"></i> Bed occupancy
                         <small>{{ $from->toDateString() }} to {{ $to->toDateString() }}</small>
                     </h2>
-                    <div class="box-icon">
+                    <div class="box-icon noprint">
+                        <button type="button" class="btn btn-default btn-sm" onclick="window.print()">Print Report</button>
                         <a href="{{ url('/reports') }}" class="btn btn-default btn-sm">All reports</a>
                     </div>
                 </div>
                 <div class="box-content">
 
-                    <form role="form" action="{{ url('/reports/occupancy') }}" method="get" class="form-inline">
+                    <form role="form" action="{{ url('/reports/occupancy') }}" method="get" class="noprint form-inline">
                         <div class="form-group">
                             <label>From</label>
                             <input type="date" name="from" class="form-control" value="{{ $from->toDateString() }}">

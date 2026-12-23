@@ -66,7 +66,6 @@
                                     <th>Department</th>
                                     <th>Phone</th>
                                     <th>Email</th>
-                                    <th>Upcoming appointments</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
@@ -77,7 +76,6 @@
                                         <td>{{ $doctor->department }}</td>
                                         <td>{{ $doctor->phone }}</td>
                                         <td>{{ $doctor->email }}</td>
-                                        <td>{{ $upcoming[$doctor->id] ?? 0 }}</td>
                                         <td>
                                             <a class="btn btn-default btn-sm" href="{{ url('/doctors/' . $doctor->id . '/edit') }}">
                                                 <i class="glyphicon glyphicon-edit"></i>

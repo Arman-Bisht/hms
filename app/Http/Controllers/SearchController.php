@@ -10,6 +10,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Permissions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -27,6 +28,10 @@ class SearchController extends Controller
 
     public function index()
     {
+        if (! Permissions::allows('patient_view') && ! Permissions::allows('doctor_view')) {
+            return redirect('/no-permission');
+        }
+
         return view('search.search');
     }
 
@@ -43,13 +48,14 @@ class SearchController extends Controller
             ]);
         }
 
-        $patients = $this->lookup('patient', ['name', 'patient_id', 'phone', 'email', 'address', 'bloodgroup'], $term, [
-            'id', 'name', 'patient_id', 'phone', 'sex', 'age', 'bloodgroup',
-        ]);
-
-        $doctors = $this->lookup('doctor', ['name', 'phone', 'email', 'department', 'specialist'], $term, [
-            'id', 'name', 'phone', 'email',
-        ]);
+        $patients = Permissions::allows('patient_view')
+            ? $this->lookup('patient', ['name', 'patient_id', 'phone', 'email', 'address', 'bloodgroup'], $term,
+                ['id', 'name', 'patient_id', 'phone', 'sex', 'age', 'bloodgroup'])
+            : [];
+        $doctors = Permissions::allows('doctor_view')
+            ? $this->lookup('doctor', ['name', 'phone', 'email', 'department', 'specialist'], $term,
+                ['id', 'name', 'phone', 'email'])
+            : [];
 
         return response()->json([
             'term' => $term,

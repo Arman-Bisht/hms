@@ -59,6 +59,7 @@ class ListFiltersTest extends TestCase
         $this->flushSession();
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('retired-module')]
     public function test_the_appointment_day_list_treats_blank_filters_as_all(): void
     {
         $this->get('/appointments?date=&doctor=&status=')->assertOk()->assertSee('Amina Yousaf');
@@ -68,6 +69,7 @@ class ListFiltersTest extends TestCase
             ->assertOk()->assertSee('Amina Yousaf');
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('retired-module')]
     public function test_filtering_by_another_doctor_still_excludes_the_appointment(): void
     {
         $other = Doctor::create([
@@ -81,8 +83,7 @@ class ListFiltersTest extends TestCase
 
     public function test_other_lists_accept_blank_filters(): void
     {
-        foreach (['/prescriptions?patient=&doctor=&drug=', '/invoices?patient=&show=all', '/medicines?q=&category=',
-                  '/beds?category=', '/lab?patient=&status='] as $url) {
+        foreach (['/patients?q=', '/invoices?patient=&show=all', '/admissions?specialty=&show=', '/beds?category='] as $url) {
             $this->get($url)->assertOk();
         }
     }

@@ -65,32 +65,10 @@ class PatientChartTest extends TestCase
     {
         $this->get('/patients/' . $this->patient->id)
             ->assertOk()
-            ->assertSee('Medical history')
-            ->assertSee('OPD visits and vitals')
-            ->assertSee('Prescriptions')
-            ->assertSee('Lab results')
+            ->assertDontSee('OPD visits and vitals')
             ->assertSee('Admissions (IPD)')
             ->assertSee('Billing and payments')
-            ->assertSee('No appointments yet.');
-    }
-
-    public function test_the_chart_shows_history_visits_and_vitals(): void
-    {
-        $this->post('/history', [
-            'patient_id' => $this->patient->id, 'title' => 'Penicillin allergy',
-            'description' => 'Rash after amoxicillin in 2024.', 'date' => '2026-09-01',
-        ])->assertSessionHasNoErrors();
-
-        $this->post('/appointments', [
-            'patient' => $this->patient->id, 'doctor' => $this->doctor->id, 'date' => '2026-10-01',
-            'start' => '09:00', 'minutes' => 15, 'status' => 'arrived',
-            'b_p' => '120/80', 'pulse' => '78', 'temprature' => '98.6', 'weight' => '64',
-        ])->assertSessionHasNoErrors();
-
-        $this->get('/patients/' . $this->patient->id)
-            ->assertSee('Penicillin allergy')
-            ->assertSee('120/80')
-            ->assertSee('Dr Sana Riaz');
+            ->assertSee('No admissions yet.');
     }
 
     public function test_the_chart_shows_a_stay_on_the_ward(): void
@@ -101,14 +79,14 @@ class PatientChartTest extends TestCase
             'status' => 'free', 'bed_id' => '', 'last_a_time' => null, 'last_d_time' => null,
         ]);
 
-        $this->post('/admissions', ['patient' => $this->patient->id, 'bed_id' => $bed->id])
+        $this->post('/admissions', ['specialty' => 'orthopaedics', 'patient' => $this->patient->id, 'bed_id' => $bed->id])
             ->assertSessionHasNoErrors();
 
         $this->get('/patients/' . $this->patient->id)
             ->assertSee('General ward')
             ->assertSee('G7')
             ->assertSee('On the ward')
-            ->assertSee('Admitted');
+            ->assertSee('Orthopaedics');
     }
 
     public function test_billing_totals_add_up_across_invoices(): void
@@ -131,47 +109,14 @@ class PatientChartTest extends TestCase
         $response->assertSee('Paid')->assertSee('Unpaid');
     }
 
-    public function test_a_doctor_is_pointed_to_record_vitals_and_sees_only_allowed_actions(): void
+    public function test_another_patients_invoice_does_not_appear(): void
     {
-        $this->post('/appointments', [
-            'patient' => $this->patient->id, 'doctor' => $this->doctor->id, 'date' => '2026-10-01',
-            'start' => '09:00', 'minutes' => 15, 'status' => 'arrived',
+        $consult = PaymentCategory::create(['category' => 'Consultation', 'c_price' => '500']);
+        $this->post('/invoices', [
+            'patient' => $this->other->id, 'date' => '2026-10-01',
+            'items' => [['payment_category_id' => $consult->id, 'quantity' => 1]],
         ])->assertSessionHasNoErrors();
 
-        foreach (['patient_view', 'appointment_view', 'appointment_update', 'prescription_add'] as $key) {
-            \Illuminate\Support\Facades\DB::table('permission')
-                ->where(['permission_group' => 'doctor', 'permission_name' => $key])
-                ->update(['permission_type' => 'yes']);
-        }
-        \App\Support\Permissions::flush();
-        $this->actingAs(User::create([
-            'firstname' => 'Rehan', 'lastname' => 'Ali', 'login' => 'drrehan',
-            'email' => 'rehan@example.test', 'desc' => '', 'group' => 'Doctor',
-            'password' => bcrypt('secret'),
-        ]));
-        $this->flushSession();
-
-        $this->get('/patients/' . $this->patient->id)
-            ->assertOk()
-            ->assertSee('Record vitals')
-            ->assertSee('New prescription')
-            ->assertDontSee('Book appointment')
-            ->assertDontSee('New invoice');
-    }
-
-    public function test_another_patients_records_never_appear(): void
-    {
-        $this->post('/history', [
-            'patient_id' => $this->other->id, 'title' => 'Asthma since childhood',
-            'description' => 'Uses an inhaler.', 'date' => '2026-09-01',
-        ])->assertSessionHasNoErrors();
-
-        // The save confirmation names the note and would show on the next page; drop it
-        // so the assertion is about the chart's own data.
-        $this->flushSession();
-
-        $this->get('/patients/' . $this->patient->id)
-            ->assertDontSee('Asthma since childhood')
-            ->assertSee('No history notes yet.');
+        $this->get('/patients/' . $this->patient->id)->assertSee('No invoices yet.');
     }
 }

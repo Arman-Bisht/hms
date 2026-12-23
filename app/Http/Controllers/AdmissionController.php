@@ -24,6 +24,7 @@ use App\Models\BedCategory;
 use App\Models\Patient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AdmissionController extends BaseController
@@ -33,21 +34,46 @@ class AdmissionController extends BaseController
         $this->middleware('auth');
     }
 
-    /** Current admissions by default; past ones on request. */
     public function index(Request $request)
     {
-        $show = $request->input('show', 'current');
+        return $this->listing($request, false);
+    }
 
-        $admissions = AllotedBed::query()
+    public function report(Request $request)
+    {
+        return $this->listing($request, true);
+    }
+
+    private function listing(Request $request, bool $report)
+    {
+        $filters = $request->validate([
+            'show' => ['nullable', Rule::in(['current', 'discharged', 'all'])],
+            'specialty' => ['nullable', Rule::in(array_keys(AllotedBed::SPECIALTIES))],
+            'from' => 'nullable|date_format:Y-m-d',
+            'to' => 'nullable|date_format:Y-m-d' . ($request->filled('from') ? '|after_or_equal:from' : ''),
+        ]);
+        $show = $filters['show'] ?? ($report ? 'all' : 'current');
+        $specialty = $filters['specialty'] ?? null;
+        $from = $filters['from'] ?? null;
+        $to = $filters['to'] ?? null;
+        $eventDate = $show === 'discharged' ? 'd_time' : 'a_time';
+
+        $query = AllotedBed::query()
             ->when($show === 'current', fn ($q) => $q->whereNull('d_time'))
             ->when($show === 'discharged', fn ($q) => $q->whereNotNull('d_time'))
-            ->orderByDesc('a_time')
-            ->limit(200)
-            ->get();
+            ->when($specialty, fn ($q) => $q->where('specialty', $specialty))
+            ->when($from, fn ($q) => $q->whereDate($eventDate, '>=', $from))
+            ->when($to, fn ($q) => $q->whereDate($eventDate, '<=', $to))
+            ->orderByDesc($eventDate)->orderByDesc('id');
+        $admissions = $report ? $query->get() : $query->paginate(50)->withQueryString();
 
         return view('app.admissions.index', [
             'admissions' => $admissions,
             'show' => $show,
+            'specialty' => $specialty,
+            'from' => $from,
+            'to' => $to,
+            'report' => $report,
             'patients' => Patient::whereIn('id', $admissions->pluck('patient')->filter())->pluck('name', 'id'),
             'beds' => Bed::whereIn('id', $admissions->pluck('bed_id')->filter())->get()->keyBy('id'),
             'categories' => BedCategory::pluck('category', 'id'),
@@ -61,6 +87,7 @@ class AdmissionController extends BaseController
             'freeBeds' => $this->freeBeds(),
             'categories' => BedCategory::pluck('category', 'id'),
             'selectedPatient' => $request->input('patient'),
+            'selectedSpecialty' => $request->input('specialty'),
         ]);
     }
 
@@ -70,6 +97,7 @@ class AdmissionController extends BaseController
             'patient' => 'required|integer|exists:patient,id',
             'bed_id' => 'required|integer|exists:bed,id',
             'a_time' => 'nullable|date',
+            'specialty' => ['required', Rule::in(array_keys(AllotedBed::SPECIALTIES))],
         ]);
 
         $bed = Bed::findOrFail($data['bed_id']);
@@ -94,6 +122,7 @@ class AdmissionController extends BaseController
 
             AllotedBed::create([
                 'patient' => $data['patient'],
+                'specialty' => $data['specialty'],
                 'bed_id' => $bed->id,
                 'number' => $bed->number,
                 'category' => $bed->category,
@@ -106,7 +135,7 @@ class AdmissionController extends BaseController
             $bed->update(['status' => 'occupied', 'last_a_time' => $admitted->toDateTimeString()]);
         });
 
-        return redirect('/admissions')->with('success', 'Patient admitted.');
+        return redirect('/admissions?specialty=' . $data['specialty'])->with('success', 'Patient admitted.');
     }
 
     public function show($id)
@@ -117,6 +146,9 @@ class AdmissionController extends BaseController
             'admission' => $admission,
             'patient' => Patient::find($admission->patient),
             'bed' => Bed::find($admission->bed_id),
+            'patientInvoices' => \App\Support\Permissions::allows('invoice_view')
+                ? \App\Models\Payment::with('payments')->where('patient', $admission->patient)->orderByDesc('id')->get()
+                : collect(),
             'categories' => BedCategory::pluck('category', 'id'),
         ]);
     }
@@ -129,31 +161,35 @@ class AdmissionController extends BaseController
      */
     public function discharge(Request $request, $id)
     {
-        $admission = AllotedBed::findOrFail($id);
-
-        if ($admission->d_time) {
-            return redirect('/admissions/' . $admission->id)
-                ->with('error', 'That admission was already discharged on ' . $admission->d_time . '.');
-        }
-
         $data = $request->validate(['d_time' => 'nullable|date']);
         $left = ! empty($data['d_time']) ? \Carbon\Carbon::parse($data['d_time']) : now();
 
-        if ($admission->a_time && $left->lt(\Carbon\Carbon::parse($admission->a_time))) {
-            throw ValidationException::withMessages([
-                'd_time' => 'A patient cannot be discharged before they were admitted.',
-            ]);
-        }
+        $alreadyDischarged = DB::transaction(function () use ($id, $left) {
+            $admission = AllotedBed::lockForUpdate()->findOrFail($id);
+            if ($admission->d_time) {
+                return $admission->d_time;
+            }
 
-        DB::transaction(function () use ($admission, $left) {
+            if ($admission->a_time && $left->lt(\Carbon\Carbon::parse($admission->a_time))) {
+                throw ValidationException::withMessages([
+                    'd_time' => 'A patient cannot be discharged before they were admitted.',
+                ]);
+            }
+
             $admission->update(['d_time' => $left->toDateTimeString(), 'status' => 'discharged']);
-
             if ($bed = Bed::find($admission->bed_id)) {
                 $bed->update(['status' => 'free', 'last_d_time' => $left->toDateTimeString()]);
             }
+
+            return null;
         });
 
-        return redirect('/admissions')->with('success', 'Patient discharged.');
+        if ($alreadyDischarged) {
+            return redirect('/admissions/' . $id)
+                ->with('error', 'That admission was already discharged on ' . $alreadyDischarged . '.');
+        }
+
+        return redirect('/admissions/' . $id)->with('success', 'Patient discharged.');
     }
 
     /** Beds with nobody in them, which is the only list worth offering on admission. */

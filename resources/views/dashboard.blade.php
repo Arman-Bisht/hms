@@ -1,152 +1,60 @@
-{{--
-  ICTHospital — dashboard
-  Copyright (c) ICT Innovations <https://www.ictinnovations.com>
-  Part of ICTHospital <https://www.icthospital.com>
-  Licensed under the GNU General Public License v3.0.
---}}
 @extends('layouts.master')
-@section("style")
-<link href="{{ URL::asset('/css/custom.min.css')}}" rel='stylesheet'>
-<link href="{{ URL::asset('/font-awesome/css/font-awesome.min.css')}}" rel='stylesheet'>
-<link href="{{ URL::asset('/css/theme1.css')}}" rel="stylesheet" media="all">
-<style>
-  .ich-card{background:#fff;border:1px solid #e6e9ef;border-radius:6px;padding:18px;margin-bottom:20px;}
-  .ich-card .ich-num{font-size:28px;font-weight:700;line-height:1.1;color:#1b2a4a;}
-  .ich-card .ich-label{color:#7b8499;font-size:13px;text-transform:uppercase;letter-spacing:.4px;}
-  .ich-card .ich-icon{float:right;font-size:26px;opacity:.25;}
-  .ich-sec{font-size:16px;font-weight:600;margin:6px 0 14px;color:#1b2a4a;}
-  .ich-bar{height:8px;background:#eef1f6;border-radius:4px;overflow:hidden;}
-  .ich-bar span{display:block;height:8px;background:#1abb9c;}
-  .ich-money{font-size:22px;font-weight:700;}
-  .ich-pos{color:#1abb9c;} .ich-neg{color:#e74c3c;}
-  .ich-empty{color:#9aa2b1;font-style:italic;padding:14px 0;}
-</style>
-@endsection
-
 @section('content')
-<div class="row" style="margin-top:18px;">
-  <div class="col-md-12">
-    @if($error)<div class="alert alert-danger">{{ $error }}</div>@endif
-    @if($success)<div class="alert alert-success">{{ $success }}</div>@endif
-  </div>
-</div>
-
-{{-- headline counts --}}
+@php($may = fn ($permission) => \App\Support\Permissions::allows($permission))
+<h1>{{ $heading }}</h1>
 <div class="row">
-  <div class="col-md-3 col-sm-6">
-    <div class="ich-card">
-      <i class="fas fa-user-injured ich-icon"></i>
-      <div class="ich-num">{{ number_format($totalPatients) }}</div>
-      <div class="ich-label">Patients</div>
-    </div>
-  </div>
-  <div class="col-md-3 col-sm-6">
-    <div class="ich-card">
-      <i class="fas fa-calendar-check ich-icon"></i>
-      <div class="ich-num">{{ number_format($totalAppointments) }}</div>
-      <div class="ich-label">Appointments</div>
-    </div>
-  </div>
-  <div class="col-md-3 col-sm-6">
-    <div class="ich-card">
-      <i class="fas fa-user-md ich-icon"></i>
-      <div class="ich-num">{{ number_format($totalDoctors) }}</div>
-      <div class="ich-label">Doctors</div>
-    </div>
-  </div>
-  <div class="col-md-3 col-sm-6">
-    <div class="ich-card">
-      <i class="fas fa-users ich-icon"></i>
-      <div class="ich-num">{{ number_format($totalStaff) }}</div>
-      <div class="ich-label">Staff</div>
-    </div>
-  </div>
+    @foreach ([
+        ['Patients', $patientCount, '/patients'],
+        ['On the Ward', $admittedCount, '/admissions'],
+        ['Discharges', $dischargedCount, '/admissions?show=discharged'],
+        ['Available Beds', $freeBeds, '/beds'],
+        ['Invoices', $invoiceCount, '/invoices'],
+    ] as [$label, $count, $path])
+        @if ($count !== null)
+            <div class="col-sm-6 col-xl-3">
+                <a class="well" style="display:block" href="{{ url($path) }}">
+                    {{ $label }} <strong>{{ number_format($count) }}</strong>
+                </a>
+            </div>
+        @endif
+    @endforeach
 </div>
-
-{{-- beds + money --}}
-<div class="row">
-  <div class="col-md-6">
-    <div class="ich-card">
-      <div class="ich-sec">Bed occupancy</div>
-      <div class="ich-num">{{ $occupiedBeds }} <small style="font-size:15px;color:#7b8499;">of {{ $totalBeds }} occupied</small></div>
-      <div class="ich-bar" style="margin:12px 0;"><span style="width:{{ $occupancy }}%"></span></div>
-      <div class="ich-label">{{ $occupancy }}% occupied &middot; {{ $freeBeds }} free</div>
-    </div>
-  </div>
-  <div class="col-md-6">
-    <div class="ich-card">
-      <div class="ich-sec">Finance</div>
-      <div class="row">
-        <div class="col-xs-4">
-          <div class="ich-money ich-pos">{{ format_currency($income) }}</div>
-          <div class="ich-label">Received</div>
+<div class="noprint">
+    @if ($may('patient_add'))
+        <a class="btn btn-primary" href="{{ url('/patients/create') }}">Register Patient</a>
+    @endif
+    @if ($may('admission_add'))
+        <a class="btn btn-default" href="{{ url('/admissions/create') }}">Admit Patient</a>
+    @endif
+    @if ($may('invoice_view'))
+        <a class="btn btn-default" href="{{ url('/invoices') }}">Open Billing</a>
+    @endif
+    @if ($may('payment_add'))
+        <a class="btn btn-default" href="{{ url('/invoices/create') }}">New Invoice</a>
+        <a class="btn btn-default" href="{{ url('/settlement') }}">Final Settlement</a>
+    @endif
+    @if ($may('cash_close'))
+        <a class="btn btn-default" href="{{ url('/cash-close') }}">Shift Cash Close</a>
+    @endif
+    @if ($may('view_payment_reports'))
+        <a class="btn btn-default" href="{{ url('/day-book') }}">Billing Day Book</a>
+    @endif
+    @if ($may('admission_view') || $may('bed_view') || $may('view_payment_reports') || $may('doctor_share_view'))
+        <a class="btn btn-default" href="{{ url('/reports') }}">View Reports</a>
+    @endif
+    @if (auth()->user()->group === 'Admin')
+        <a class="btn btn-default" href="{{ url('/users') }}">Manage User Accounts</a>
+        <a class="btn btn-default" href="{{ url('/permission') }}">Manage Permissions</a>
+    @endif
+</div>
+@if ($may('admission_view'))
+    <section class="box-inner" style="margin-top:24px">
+        <div class="box-header well"><h2>Specialty Admissions</h2></div>
+        <div class="box-content">
+            @foreach (\App\Models\AllotedBed::SPECIALTIES as $key => $specialty)
+                <a class="btn btn-default" href="{{ url('/admissions?specialty=' . $key) }}">{{ $specialty }}</a>
+            @endforeach
         </div>
-        <div class="col-xs-4">
-          <div class="ich-money ich-neg">{{ format_currency($expenses) }}</div>
-          <div class="ich-label">Expenses</div>
-        </div>
-        <div class="col-xs-4">
-          <div class="ich-money {{ $balance >= 0 ? 'ich-pos' : 'ich-neg' }}">{{ format_currency($balance) }}</div>
-          <div class="ich-label">Balance</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-{{-- clinical activity --}}
-<div class="row">
-  <div class="col-md-3 col-sm-6"><div class="ich-card"><div class="ich-num">{{ number_format($totalPrescriptions) }}</div><div class="ich-label">Prescriptions</div></div></div>
-  <div class="col-md-3 col-sm-6"><div class="ich-card"><div class="ich-num">{{ number_format($totalLabTests) }}</div><div class="ich-label">Lab tests</div></div></div>
-  <div class="col-md-3 col-sm-6"><div class="ich-card"><div class="ich-num">{{ number_format($totalReports) }}</div><div class="ich-label">Diagnostic reports</div></div></div>
-  <div class="col-md-3 col-sm-6"><div class="ich-card"><div class="ich-num">{{ number_format($totalMedicines) }}</div><div class="ich-label">Medicines</div></div></div>
-</div>
-
-{{-- recent activity --}}
-<div class="row">
-  <div class="col-md-6">
-    <div class="ich-card">
-      <div class="ich-sec">Recent patients</div>
-      @if($recentPatients->count())
-      <table class="table table-striped" style="margin-bottom:0;">
-        <thead><tr><th>Name</th><th>Phone</th><th>Sex</th><th>Age</th></tr></thead>
-        <tbody>
-        @foreach($recentPatients as $p)
-          <tr>
-            <td>{{ $p->name ?? '-' }}</td>
-            <td>{{ $p->phone ?? '-' }}</td>
-            <td>{{ $p->sex ?? '-' }}</td>
-            <td>{{ $p->age ?? '-' }}</td>
-          </tr>
-        @endforeach
-        </tbody>
-      </table>
-      @else
-        <div class="ich-empty">No patients registered yet.</div>
-      @endif
-    </div>
-  </div>
-  <div class="col-md-6">
-    <div class="ich-card">
-      <div class="ich-sec">Recent appointments</div>
-      @if($recentAppointments->count())
-      <table class="table table-striped" style="margin-bottom:0;">
-        <thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Status</th></tr></thead>
-        <tbody>
-        @foreach($recentAppointments as $a)
-          <tr>
-            <td>@if (isset($patientNames[$a->patient]))<a href="{{ url('/patients/' . $a->patient) }}">{{ $patientNames[$a->patient] }}</a>@else - @endif</td>
-            <td>{{ $doctorNames[$a->doctor] ?? '-' }}</td>
-            <td>{{ $a->date ?? '-' }} {{ $a->time_slot ? '(' . substr($a->time_slot, 0, 5) . ')' : '' }}</td>
-            <td>{{ $a->status ? ucfirst($a->status) : '-' }}</td>
-          </tr>
-        @endforeach
-        </tbody>
-      </table>
-      @else
-        <div class="ich-empty">No appointments booked yet.</div>
-      @endif
-    </div>
-  </div>
-</div>
-@endsection
+    </section>
+@endif
+@stop

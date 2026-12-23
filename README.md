@@ -1,112 +1,17 @@
 # ICTHospital
 
-Hospital management software with unified communications built in. ICTHospital handles
-the day-to-day running of a hospital or clinic, and adds SMS, voice and video
-consultation so patients and clinicians can reach each other without leaving the system.
+This client edition of ICTHospital supports patient registration, inpatient admissions and discharges, billing, and reporting.
 
-Built and maintained by [ICT Vision](https://ict.vision), part of
-[ICT Innovations](https://www.ictinnovations.com).
+- Admit patients under Surgical, Medical, Gynaecology & Obstetrics, Orthopaedics, or Urology. Review each specialty's admissions, bed availability, and discharge history.
+- Raise invoices, take part payments, settle balances, and close the cashier's shift.
+- Print patient cards, wristbands, invoices, discharge summaries, and operational and billing reports. Export the billing day book as CSV.
+- Configure users and permissions, hospital details, branches, doctors, wards, beds, services, and prices from the setup screens.
 
-Product site: **[www.icthospital.com](https://www.icthospital.com)**
+Existing database schemas and historical records are retained for upgrades. Run `php artisan migrate` on the target database to add specialty tracking. Existing stays without a specialty appear as **Unassigned**.
 
-**[Try the live demo](https://www.icthospital.com/demo/)** · [User guide](docs/USER-GUIDE.md) · [Latest release](https://github.com/ictinnovations/ICTHospital/releases/latest)
+See the [client demo walkthrough](DEMO_WALKTHROUGH.md) for an end-to-end example. Graphify can answer structural code questions with `graphify query "<question>" --budget 600`. Refresh the local graph with `graphify update .`.
 
-![ICTHospital dashboard](docs/screenshots/dashboard-overview.png)
-
-## Community and Enterprise
-
-Everything in this repository is the Community edition: open source under GPL-3.0 and free to run on your own server.
-
-Enterprise is the same code, set up and looked after by our team: installation in your hospital's name and logo, support, and our communication products as add-ons with their own licences. That means ICTContact / ICTCRM for appointment calls and campaigns, and ICTDesk for live chat on your hospital website. Plans and prices are on [icthospital.com](https://www.icthospital.com/#enterprise-plans).
-
----
-
-## Status: the core system works
-
-Every screen a hospital needs day to day is built, tested and documented. If you want to
-see it rather than read about it, there is a
-**[user guide with screenshots of every screen](docs/USER-GUIDE.md)**.
-
-ICTHospital previously ran on CodeIgniter 2.2.2, which reached end of life in 2017 and
-will not run on PHP 8. Rather than patch an unsupported framework carrying patient data,
-the application was rebuilt on **Laravel 12**, sharing a foundation with our
-[ICTSchool](https://github.com/ictinnovations/ICTSchool) platform.
-
-Where it stands:
-
-- **Ready to try.** Install it, load the demonstration data, and the whole workflow runs
-  end to end: register a patient, book them in, admit them, prescribe, order bloods,
-  dispense, bill, and read the reports
-- **Tested.** 255 feature tests covering the clinical modules, the permission rules and
-  the writes that used to race. CI runs them on every push, alongside a dependency
-  advisory check
-- **Not yet proven in production.** The screens are new and have automated coverage
-  rather than years of use behind them. Read the two sections near the end of this file
-  before you put real patients in it
-
-**What works today**
-
-- Full hospital data model: 50 tables covering patients, appointments, doctors, nurses,
-  beds and wards, prescriptions, lab tests, diagnostic reports, pharmacy, payments,
-  expenses and payroll
-- Authentication, users, and a hospital role catalogue: 96 permissions across seven roles
-  (Admin, Doctor, Nurse, Receptionist, Accountant, Pharmacist and Laboratory staff), grouped by patients, appointments, admissions, clinical,
-  pharmacy, staff, billing and administration
-- Hospital dashboard: patient and appointment counts, bed occupancy, clinical activity,
-  income against expenses, recent patients and appointments
-- Global search across patients and doctors
-- Messaging to patients and doctors over [ICTCore](https://github.com/ictinnovations/ictcore),
-  with templates, SMS logging and notification types
-- Two scheduled jobs, `hospital:payment-reminder` and `hospital:appointment-reminder`,
-  which text patients who owe money or who are due in
-- Accounting: income, expenses, sectors and reports
-- Settings, hospital information, branches, barcode generation and an activity log
-- A schema moderniser, described below
-
-**Clinical and front desk**
-
-- Patient registration, search and records. Only a name is required, so a walk-in is
-  registerable, and age is derived from the date of birth rather than typed
-- Appointment booking, as a day view by doctor and status, refusing to double book a
-  doctor while allowing back to back slots
-- Beds, wards and admissions. A bed is free when no admission points at it with an open
-  discharge time, so the ward board cannot disagree with the records
-- Prescriptions, with the drugs as rows rather than a packed string, so "which patients
-  are on this drug" is answerable
-- Laboratory requests and results, per test, so a request can be part reported while a
-  culture is still growing
-- Pharmacy dispensing, which takes stock out of the catalogue in the same transaction as
-  the sale and refuses to go negative
-- Patient invoicing with part payment, where the settlement state is derived from the
-  payments rather than typed
-- A doctor register, and a billable service and price list. Both feed the selects on the
-  clinical screens, so a fresh install can be made usable without touching the database
-- Reports over the new tables: outstanding lab work, prescribed against dispensed, aged
-  debtors, and bed occupancy with length of stay. Every figure is derived when the report
-  is opened, so none of it can drift out of step with the records
-- Staff records for nurses, pharmacists, laboratory staff, receptionists and accountants,
-  and a department list. Renaming a department carries its doctors with it, because the
-  doctor record stores the department as text rather than a foreign key
-- Patient medical history: allergies, past operations and chronic conditions, with a scan
-  or report attached where you have one
-- Payment gateway credentials, stored ready for the online payment work still to come.
-  Nothing in this release charges a card, and the screen says so
-- Patient types (general, panel company, charity, online, staff) with a price list per
-  type for outpatients and inpatients; registration with CNIC, guardian MR number,
-  medico-legal flag, old MR number and a webcam photo; health card and wristband printing
-- Doctor share: policies with rules per service, department and patient type, performing
-  and referring doctor, approval once the invoice is paid, payout into accounting
-- Front desk cash: shift close by payment mode with counted cash, a day book split
-  private, panel and charity with doctor and hospital share, and final settlement across
-  a patient's invoices with an optional write-off
-- OPD token queue with waiting and treatment times, walk-ins, visit fees per doctor,
-  visit type and shift, OPD history, and weekly booking slots with blocked dates
-- OPD consultation screen: examination by system, diagnosis, plan, follow-up, lab and
-  radiology orders, gynae, dental, eye and immunization sections, reusable templates
-- Radiology worklist, reports, billing and an exam catalogue
-- Video consultations, service kinds and packages, and hospital branches
-- A demonstration data seeder, so an evaluator sees a working hospital rather than empty
-  tables: `php artisan db:seed --class=DemoDataSeeder`
+Built by [ICT Vision](https://ict.vision), part of [ICT Innovations](https://www.ictinnovations.com).
 
 **What changed in the schema**
 
@@ -125,8 +30,7 @@ given day, and they must not change when a catalogue or price list is next edite
 
 **Permissions**
 
-The 96 permission catalogue in `config/hospital_permissions.php` covers Admin, Doctor,
-Nurse, Receptionist, Accountant, Pharmacist and Laboratory staff, and the clinical routes check it. Admin is granted everything by
+The permission catalogue in `config/hospital_permissions.php` covers Admin, Doctor, Nurse, Receptionist, and Accountant. Admin is granted everything by
 the seeder; the other roles start with nothing and are granted what they need on the
 permissions screen. The menu hides what a role cannot open, so nobody is offered a link
 that bounces them.

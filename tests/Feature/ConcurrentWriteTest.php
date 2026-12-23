@@ -104,6 +104,7 @@ class ConcurrentWriteTest extends TestCase
 
     /* ---------------- pharmacy stock ---------------- */
 
+    #[\PHPUnit\Framework\Attributes\Group('retired-module')]
     public function test_a_sale_cannot_take_more_than_is_in_stock(): void
     {
         $medicine = Medicine::create([
@@ -119,6 +120,7 @@ class ConcurrentWriteTest extends TestCase
         $this->assertSame(0, PharmacyPayment::count());
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('retired-module')]
     public function test_a_rejected_sale_leaves_no_partial_record(): void
     {
         $ok = Medicine::create([
@@ -142,6 +144,7 @@ class ConcurrentWriteTest extends TestCase
         $this->assertSame(1, (int) $short->fresh()->quantity);
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('retired-module')]
     public function test_stock_never_goes_below_zero_across_repeated_sales(): void
     {
         $medicine = Medicine::create([

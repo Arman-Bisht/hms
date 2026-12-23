@@ -10,6 +10,19 @@ class AllotedBed extends Model
 {
     use HasFactory;
 
+    public const SPECIALTIES = [
+        'surgical' => 'Surgical',
+        'medical' => 'Medical',
+        'gynaecology-obstetrics' => 'Gynaecology & Obstetrics',
+        'orthopaedics' => 'Orthopaedics',
+        'urology' => 'Urology',
+    ];
+
+    public function specialtyLabel(): string
+    {
+        return self::SPECIALTIES[$this->specialty] ?? 'Unassigned';
+    }
+
     protected $table = 'alloted_bed';
     public $timestamps = false;
 
@@ -22,6 +35,7 @@ class AllotedBed extends Model
         'status',
         'x',
         'bed_id',
+        'specialty',
     ];
 
     /**

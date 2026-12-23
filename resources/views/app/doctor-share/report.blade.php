@@ -14,10 +14,10 @@
             <div class="box-inner">
                 <div class="box-header well">
                     <h2><i class="glyphicon glyphicon-random"></i> Doctor share report</h2>
-                    <div class="box-icon"><a href="{{ url('/doctor-share/policies') }}" class="btn btn-default btn-sm">Policies</a></div>
+                    <div class="box-icon noprint"><button type="button" class="btn btn-default btn-sm" onclick="window.print()">Print Report</button> <a href="{{ url('/doctor-share/policies') }}" class="btn btn-default btn-sm">Policies</a></div>
                 </div>
                 <div class="box-content">
-                    <form method="get" class="row">
+                    <form method="get" class="row noprint">
                         <div class="col-md-2 form-group"><label>From</label><input type="date" name="from" class="form-control" value="{{ $filters['from'] }}"></div>
                         <div class="col-md-2 form-group"><label>To</label><input type="date" name="to" class="form-control" value="{{ $filters['to'] }}"></div>
                         <div class="col-md-2 form-group"><label>Doctor</label><select name="doctor" class="form-control"><option value="">All</option>@foreach ($doctors as $d)<option value="{{ $d->id }}" {{ $filters['doctor'] === (string) $d->id ? 'selected' : '' }}>{{ $d->name }}</option>@endforeach</select></div>
@@ -43,7 +43,7 @@
                         <div class="table-responsive">
                         <table class="table table-striped table-bordered table-condensed">
                             <thead><tr>
-                                @if ($canApprove)<th><input type="checkbox" onclick="document.querySelectorAll('.share-pick').forEach(c => c.checked = this.checked)"></th>@endif
+                                @if ($canApprove)<th class="noprint"><input type="checkbox" onclick="document.querySelectorAll('.share-pick').forEach(c => c.checked = this.checked)"></th>@endif
                                 <th>Invoice</th><th>Date</th><th>Patient</th><th>Service</th><th>Doctor</th><th>Type</th>
                                 <th class="text-right">Base</th><th class="text-right">%</th><th class="text-right">Share</th><th>Invoice</th><th>Share status</th>
                             </tr></thead>
@@ -51,7 +51,7 @@
                             @forelse ($shares as $s)
                                 @php($settled = $s->invoice && $s->invoice->balance() <= 0.004)
                                 <tr>
-                                    @if ($canApprove)<td><input type="checkbox" class="share-pick" name="ids[]" value="{{ $s->id }}"></td>@endif
+                                    @if ($canApprove)<td class="noprint"><input type="checkbox" class="share-pick" name="ids[]" value="{{ $s->id }}"></td>@endif
                                     <td><a href="{{ url('/invoices/' . $s->payment_id) }}">#{{ $s->payment_id }}</a></td>
                                     <td>{{ optional($s->invoice)->date }}</td>
                                     <td>{{ optional($s->invoice)->patient_name }}</td>

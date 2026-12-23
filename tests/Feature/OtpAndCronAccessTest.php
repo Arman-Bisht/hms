@@ -84,6 +84,7 @@ class OtpAndCronAccessTest extends TestCase
         $this->assertGuest();
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('retired-module')]
     public function test_cron_url_needs_the_token(): void
     {
         $this->get('/cronjob/payment-reminder')->assertNotFound();
